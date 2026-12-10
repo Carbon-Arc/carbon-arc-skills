@@ -3,7 +3,7 @@ name: ca-execution
 description: "Use this skill when someone wants to know what is behind a winner's growth, whether the winner is the company itself or a competitor: its attention, advertising and distribution against the rest of the set, whether it is outspending or being outspent, and whether its lead is holding. It reads whoever leads the benchmark. For a full report, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Execution — who is winning, and what is behind it?
@@ -29,7 +29,8 @@ Entities resolved, data map built, live re-survey, Phase 1a done — as `ca-core
 
 **Read `ca-core/references/instruments/cross-signal.md` before pulling attention, foot traffic or
 advertising.** It carries the subject-count rule, the store-count denominator for foot traffic, and how
-to treat a modality that disagrees with card.
+to treat a modality that disagrees with card; foot traffic's own rules are in `carbonarc-mcp`
+`references/datasets/foot-traffic.md`.
 
 ## Run order
 

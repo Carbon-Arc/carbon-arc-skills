@@ -3,15 +3,15 @@ name: loc-spending-mix
 description: "Use this skill when someone wants to know what the people who live in a metro area are spending more and less on: which categories (grocery, home improvement, general merchandise, dining out and others) moved beyond their normal range against comparable metro areas, and which way, after a dated shock or as the place grows. It reads residents' card spending by category, wherever they spend it, and rebuilds a category from brands when the category's data breaks. For residents' total spending and its pace, use loc-residents. For a full report on a place, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Spending mix: what are residents spending more and less on?
 
 Invoke **`ca-core`** first and follow it throughout. The subject is a **place**, so the setup is
 **`ca-core/references/setup-location.md`**, with **`ca-core/references/instruments/metro-instruments.md`**
-for the routes. Read both, and `carbonarc-mcp`'s `references/data-state.md` ("Category breaks, and the
-brand basket"), before pulling. This file is the run order.
+for the routes. Read both, and `carbonarc-mcp`'s `references/datasets/card-panel.md` (traps 4 and 5: category breaks and
+the brand basket), before pulling. This file is the run order.
 
 ---
 
@@ -21,6 +21,8 @@ brand basket"), before pulling. This file is the run order.
    behind comparable metro areas consistently (trend run)?
 2. **Which way, and for how long?**
 3. **Where a category's data breaks, what the category did anyway**, read through a basket of brands.
+4. **Trend run: where residents' spending leans** compared with the country: which categories take a
+   larger or smaller share of their spending than of the average American's.
 
 ## The one rule of geography in this module
 
@@ -48,10 +50,16 @@ against the floor (`metro-instruments.md`). A category under the floor is named 
 **4. The break check**, before any gap (`setup-location.md`, "Category reads and the brand basket"): a
 jump of the same sign in every metro area in the same month that reverses twelve months later.
 
-**5. A broken category is rebuilt as a brand basket** (`data-state.md`), with its own probe and its own
+**5. A broken category is rebuilt as a brand basket** (`card-panel.md`, trap 5), with its own probe and its own
 Gate 2 rows.
 
-**6. Gaps and decomposition** for every category: the gap, the event-run normal range or the trend-run
+**6. The share index** (trend run): each category's share of the subject's spending across the
+categories read, divided by the same share for the US, times 100, over the latest four quarters. Each share
+comes from one place's own total, so no dollar level is compared across places. Pull the US alongside
+(category entity at `location_resolution: "us"`). An index far from 100 describes the market (dense cities
+lean to ride share and delivery, car towns to gas); it is context for the gaps, not a finding of change.
+
+**7. Gaps and decomposition** for every category: the gap, the event-run normal range or the trend-run
 consistency and direction, the leave-one-out on comparison metro areas, and for a basket the leave-one-out
 on brands (`setup-location.md`, "The gap and the normal range").
 
@@ -75,10 +83,13 @@ areas, and never divide a category by anything from another dataset.
 The default for this tab (from the place pilots); another form may serve better (`carbon-arc-report-v2`,
 "Beyond the default kit").
 
-1. **The gap by category** as bars: only categories that pass, with each one's range under leave-one-out
+1. **Trend run, the share index** as ranked bars against a dashed line at 100, one bar per category,
+   latest four quarters.
+2. **The gap by category** as bars (trend run: the last four quarters against the prior four, the subject
+   minus the US or the comparison average): only categories that pass, with each one's range under leave-one-out
    in the subcaption or a table beside it.
-2. **The gap over time** for the one or two categories that carry the finding, zero line, event marked.
-3. **Event run, the weekly shock** for the categories the event moved most, as indexed ratios.
+3. **The gap over time** for the one or two categories that carry the finding, zero line, event marked.
+4. **Event run, the weekly shock** for the categories the event moved most, as indexed ratios.
 
 ## If this module is run on its own
 

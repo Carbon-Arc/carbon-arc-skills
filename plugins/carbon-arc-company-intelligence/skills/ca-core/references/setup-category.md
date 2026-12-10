@@ -20,7 +20,8 @@ runs. Re-survey live; read accepted resolutions off the response, never off this
 - **The business's markets**: the ZIP codes, metro areas and state it operates in, from the reader.
 - **Reference categories** for `ca-macro`: one essential, one discretionary with no tie to what drives
   the subject category.
-- **For every panel used, the statistic it supports** (`instruments/panel-notes.md`).
+- **For every panel used, the statistic it supports**: from its notes where `carbonarc-mcp`
+  `references/dataset-notes.md` lists it, else from the four questions in that file.
 
 ## Start from how the business makes money
 
@@ -31,9 +32,9 @@ not serve is not an answer.
 | How the business is paid | The instrument that observes it | Notes |
 |---|---|---|
 | The customer pays at the point of sale, by card | **Card spend on comparable businesses**, and the category by geography | The usual case, for example restaurants, retail, personal care, fitness and most services |
-| An insurer or program pays after the service | **Healthcare closed claims**, located at the billing provider, so genuinely local | Practices. Within-period ratios only (`panel-notes.md`) |
-| The patient finances the uninsured part | **Credit Card – Health Spend**, located at the provider | Elective and big-ticket care. Averages and shares only, never counts |
-| The asset changes hands and the business takes a fee or a deposit | **Vehicle Registration** at ZIP, plus card for what residents spend, plus wages for cost | Vehicle-linked businesses; anything where the big payment never touches a card |
+| An insurer or program pays after the service | **Health claims**: open claims for volume, closed claims for what payers pay. Both are located at the provider, and coverage is uneven by provider | Practices. **National by default**; the practice's market is read only if it passes the geography test, and then only as its own trend (`carbonarc-mcp` `references/datasets/health-claims.md`) |
+| The patient finances the uninsured part | **Credit Card – Health Spend**, located at the provider | Elective and big-ticket care. Spend per provider, averages and shares only, never counts or totals (`carbonarc-mcp` `references/datasets/health-spend.md`) |
+| The asset changes hands and the business takes a fee or a deposit | **Vehicle Registration** at ZIP (`carbonarc-mcp` `references/datasets/vehicle-registration.md`), plus card for what residents spend, plus wages for cost | Vehicle-linked businesses; anything where the big payment never touches a card |
 | Jobs paid by check or transfer | Permit job value as a trend (records, not projects), local wages | Contractors and home services; card sees only the small purchases |
 | Membership or contract billing | Card on comparables with the **same billing model** | Billing is level even when use is seasonal |
 
@@ -115,9 +116,10 @@ says. Check the two totals cover the same period before dividing.
 
 ## Instruments
 
-`instruments/national-analogs.md` (comparable businesses), `instruments/panel-notes.md` (what each
-panel's rows count and which statistic survives), `instruments/category-card.md` (category nodes,
+`instruments/national-analogs.md` (comparable businesses), `instruments/category-card.md` (category nodes,
 members, share, tender), `instruments/category-markets.md` (geography, recovery, leading signals, demand
 against supply), `instruments/category-macro.md` (the national denominator, reference categories,
 cohorts, deferral, macro series). The brand instrument files (`card-core.md`, `card-cohorts.md`,
-`cross-shop.md`) apply to every comparable and to a business that resolves.
+`cross-shop.md`) apply to every comparable and to a business that resolves. Facts about a dataset itself
+(what its rows count, which statistic survives, its traps) live in `carbonarc-mcp`
+`references/datasets/`, listed in `references/dataset-notes.md`.

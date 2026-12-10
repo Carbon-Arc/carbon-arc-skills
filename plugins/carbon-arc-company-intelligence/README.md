@@ -3,7 +3,9 @@
 Three reports, each one you can send on: **where a company stands against its competitors**, for the
 company's own strategy or analytics team; **what a listed company's quarter is tracking at before it
 reports**, for an analyst covering it; and **how the category and markets around a small or regional
-business are doing**, for that business's leadership. Each run builds one of them.
+business are doing**, for that business's leadership. Each run builds one of them. A fourth skill, the
+**watchlist**, is a monitor rather than a report: a list of names re-read every week, flagging the ones
+that moved enough to need a closer look.
 
 | | Skill | The question |
 |---|---|---|
@@ -11,6 +13,7 @@ business are doing**, for that business's leadership. Each run builds one of the
 | | `company-insights-report` | Where does the company stand? One report covering the six workflows below. |
 | | `company-earnings-preview` | What is the quarter tracking at? The full pre-print preview for one ticker. |
 | | `smb-category-report` | How are my category and my markets doing? One report for a small or regional business. |
+| | `company-watchlist` | Did anything on my list move enough to need a closer look? A weekly monitor for 5–30 companies or brands. |
 
 **In the insights report**
 
@@ -100,11 +103,13 @@ skills/
   carbon-arc-onboarding/       orientation, no queries; picks the plugin and report
   company-insights-report/     orchestrator: the company's position (reader: corporate)
   company-earnings-preview/    orchestrator: the quarter (reader: investor)
+  company-watchlist/           orchestrator: a weekly monitor of a list (reader: investor or corporate)
+    scripts/                   build_watchlist.py · its tests
   ca-competitive-set/ ca-benchmark/ ca-audience/ ca-retention/ ca-events/ ca-execution/ ca-cross-signal/
   equity-backtest/ equity-quarter/ equity-next-quarter/
   carbonarc-mcp/               the four gates, playbook, non-negotiables
     references/                pull sizing · response handling · troubleshooting · data state
-  carbon-arc-report-v2/        the build system, fonts and chart engine
+  carbon-arc-report-v2/        the build system, fonts and chart engine; watchlist/ holds the watchlist page template
 ```
 
 This plugin is assembled from Carbon Arc's shared skill library. `carbonarc-mcp`, `carbon-arc-report-v2`,

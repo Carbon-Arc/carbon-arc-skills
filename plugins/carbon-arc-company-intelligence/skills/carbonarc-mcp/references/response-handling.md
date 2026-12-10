@@ -40,6 +40,10 @@ front of you.
 common_end = min(r.table_max_date_implemented_date for r in responses_on_this_page)
 ```
 
+Some responses carry no `table_max_date_implemented_date` (foot traffic, category and chain pulls,
+Dec 2026); they report `data_cutoff_implemented_end_date` instead. Use it, and confirm it against the
+last row returned and `discover_frameworks`' `dates.max_date` for the same framework.
+
 *Verified Sep 2026:* two topics inside one asset published lags of T+9 and T+16 days and returned the
 **same** max date, so a recipe built on the published differential would have discarded a week of good
 data for a trap that never reaches the caller. Across **different assets** the cutoffs genuinely differ
@@ -78,6 +82,10 @@ Run on every pulled series **before** it reaches a data module. A failing series
 5. **Panel-break detection** — a sudden level shift (>30% period-over-period with no known cause) in an otherwise smooth series suggests a panel composition change, not a business change. Check the same period across the peer set *and across geographies*: if they all move, it is the panel. Flag it; never narrate it as a business inflection. If the break is confined to one component, use the clean component only — and then apply rule 12.
 6. **Recency** — record the latest available period **per signal**, and label each with its own data-through date.
 7. **Provenance** — record the insight ID, the insight label, and the panel name **with its population** for every series.
+   Record too **how each response reached disk**: copied by a script, or written out by hand (a subagent often
+   cannot copy a tool result mechanically). Check every hand-written series against an independent one from the
+   same dataset before using it, such as its sum over months against a monthly pull, or its rows against the same
+   rows in an earlier pull, and say which checks ran at Gate 3.
 8. **Cohort-share debias** — any bucket-versus-whole read (generation, income, geography) is reframed as within-bucket YoY, population-reweighted, or explicitly labeled "share of panel, not population" with the skew named. Panel composition is not population composition.
 9. **Basis consistency** — see non-negotiable 12. Every series in a comparison is on the same component basis, or the comparison does not ship.
 

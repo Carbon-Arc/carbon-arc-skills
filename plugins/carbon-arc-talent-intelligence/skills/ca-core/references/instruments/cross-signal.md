@@ -34,19 +34,14 @@ home furnishings, Aug 2026). Re-survey live; these are priors.
 
 ## Foot traffic: never read raw visits
 
-Always pull **store count** for the same entities and window as visits, and divide. Raw visit growth is
-often almost entirely the panel's own store-roster growth. *(On one pilot visits read +6.5% while tracked
-stores grew +6.3%: visits per store were +0.16%, flat, and the raw series had inverted the whole peer
-ranking.)*
+The dataset's rules are in `carbonarc-mcp` `references/datasets/foot-traffic.md`: visits per location
+only, rank and direction only, never an implied comp. For a company, add:
 
 - **Cross-check panel store count against the company's disclosed unit count.** A gap that widens over
   time is a stale roster; against audited figures that is a confirmed break with a named mechanism.
 - **Test whether a roster freeze is entity-specific or panel-wide** before scoping the claim.
 - **Pull the denominator for the peers too**, or you cannot test whether the normalized metric ranks
   correctly.
-- Read normalized foot traffic for **rank and direction only**. It is heavily damped (about 5.6x
-  compression on one pilot), so it orders brands and measures nothing. Never invert the damping into an
-  implied comp.
 
 ## Clickstream
 

@@ -33,7 +33,7 @@ setup as the **data map**; every module reads its row from there.
 
 | Question (modules) | Candidates, in order of preference | Notes to read |
 |---|---|---|
-| **Sales**: how much, volume or price, the brand or the market (`ca-benchmark`, `ca-events`, `ca-execution`'s decomposition) | card spend and transactions (626 / 627) · marketplace sales: Amazon (225014 / 225017), TikTok Shop (57697 / 57698) · any other attached series that counts the subject's own sales or use | `card-core.md` · `marketplace.md` · that dataset's `data_library` tearsheet |
+| **Sales**: how much, volume or price, the brand or the market (`ca-benchmark`, `ca-events`, `ca-execution`'s decomposition) | card spend and transactions (626 / 627) · marketplace sales: Amazon (225014 / 225017), TikTok Shop (57697 / 57698) · for a drug or a medical device, prescriptions and procedures: open claims (pharmacy 237309, medical 45525 / 45517) · any other attached series that counts the subject's own sales or use | `card-core.md` · `marketplace.md` · `carbonarc-mcp` `references/datasets/health-claims.md` · that dataset's `data_library` tearsheet |
 | **Who buys** (`ca-audience`) | card cohorts (116195) · receipt cohorts (512 in store / 515 online) | `card-cohorts.md` · `pos-cohorts.md` |
 | **Shared customers** (`ca-competitive-set`) | card overlap (120277 with 48288) · browsing overlap (640 with 639) | `cross-shop.md` |
 | **Coming back** (`ca-retention`) | card retention (124734 / 232620) | `card-retention.md` |

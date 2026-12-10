@@ -13,6 +13,7 @@ shipments", learns something true about the range.
 | Their competitive position: who is winning share, where customers also spend, which customers they are losing, whether customers come back, what an event did | **`company-insights-report`** | Position |
 | A listed company's quarter: what it is tracking at, what it will report, how the quarter is shaping up before the print | **`company-earnings-preview`** | Quarter |
 | How their category and the markets around them are doing, for a small or regional business (a store, dealer, contractor or local chain) that does not appear in the data by name | **`smb-category-report`** | Category |
+| Keeping an eye on a list of companies or brands over time: which names moved, re-checked every week | **`company-watchlist`** | Watchlist |
 
 Most answers settle it. **For a business that is not listed, whether it appears in the data decides
 between the first and third rows**, and the report you hand off to checks that, not the onboarding (it
@@ -30,6 +31,18 @@ plugin allows):
 > tracking at before it reports**?
 
 Ask nothing else to decide it, and do not ask who they are: the question decides the report.
+
+**A watchlist is decided by intent, not by how many names they mention.** "How is [brand] doing against
+[rival] and [rival]" names three brands but is a Position question: one subject, the others its
+comparators. Say Watchlist when they want to **keep watching** (every week, monitor, keep an eye on, flag
+or alert me) and **no name leads** (these eight brands, my coverage list, our competitors). If it is
+genuinely unclear, ask (the one question this plugin allows for it):
+
+> Do you want **a report on [subject] against these**, or **a page you re-check every week across all of
+> them**?
+
+A list can mix brands, retailers and tickers. Someone who arrives with a list gets the watchlist
+recommended first, before any report: it shows which names deserve one.
 
 **What they volunteer about themselves counts, though.** Someone who says they work on the company's own
 strategy, insights or analytics team wants its position: say Position, and do not offer the quarter, not
@@ -141,14 +154,50 @@ a spreadsheet of reported figures; the onboarding does not.
 
 ---
 
+## Watchlist
+
+**Framing:**
+
+> You bring the list: your competitors, your coverage, the brands you're watching. This doesn't find
+> names for you; it watches the ones you choose, every week, and tells you which moved. The watchlist
+> answers four questions:
+
+**Questions:**
+
+> 1. Did anything on my list move outside its normal range?
+> 2. Is that the name, or its whole category?
+> 3. Is it only strong (or weak) because of last year?
+> 4. Which names deserve a closer look?
+
+**On what the data is:**
+
+> **On what the data is:** each name is read on the data that sees it. A brand that sells mostly
+> through other retailers is read on marketplace sales, not card spend, and some names will only show on
+> one or two datasets. These are large samples, not anyone's reported sales, and the page compares each
+> name with its own normal, so a move the whole category shares doesn't flag it.
+
+**Start line:**
+
+> The best place to start is the list itself: 5 to 30 companies or brands. I'll check what data sees each
+> one before anything is pulled. Heads up: setting it up takes about as long as a full report; refreshing
+> it each week after that is much quicker.
+
+For a watchlist, §5's first question is **"Which names go on the list, and is one of them yours?"**, in
+place of what they want answered: the question is always what moved.
+
+---
+
 ## Hand-off
 
 To **`company-insights-report`** (Position), **`company-earnings-preview`** (Quarter) or
 **`smb-category-report`** (Category), with the company, ticker or business and the markets it operates
-in.
+in. To **`company-watchlist`** (Watchlist), with the names as given, which one is theirs if any, and
+whether they are an investor or the brand's own team when they said so.
 
 ## Rules for this plugin
 
+- **A weekly refresh never comes through onboarding.** "Run my watchlist" goes straight to
+  `company-watchlist`; onboarding only starts a new list.
 - **One report per person.** For a local or regional business, say Category and nothing of Position or
   Quarter beyond the one-line note that a business the data can see is read against its competitors
   instead.

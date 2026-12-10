@@ -21,6 +21,8 @@ design system wins.
 |---|---|---|
 | A full report: an entry skill runs several modules, one tab each | **Report** (left rail, tabs that switch inside the page, Summary tab written last) | `template.html` |
 | A single module run on its own, answering one question | **Brief** (one scrolling page, no rail, no tabs) | `brief/brief.example.html` |
+| A report or brief the reader wants on a light page (print, deck, client request), or an entry skill that names Light as its default | **Light** (one scrolling page, numbered sections, Finding + Read with care per section) | `light/light.example.html` + `light/FORMAT.md` |
+| A watchlist: a list of names re-read every week (`company-watchlist`) | **Watchlist** (one monitor table; no headline, findings or summary). Its own contract, not this skill's report rules | `watchlist/watchlist-template.html` + `watchlist/CONTRACT.md` |
 
 The run decides the format, not the amount of material: a module invoked on its own always builds a
 Brief, however many findings it has, and a full report never collapses into one (`ca-core` §8).
@@ -38,6 +40,8 @@ Never ship a report shell with a single nav item.
 | `brief/brief.example.html` | **Brief format**: a worked single-page example (a brand after a food-safety outbreak). Copy it and replace the content. |
 | `brief/render.example.js` · `brief/data.example.js` | The brief's renderers (including a weekly gap-to-control column chart with a detection-floor band) and data. Uses the shared `charts.js`. |
 | `assets/fonts.css` + `assets/fonts/` | The open-license (SIL OFL) report faces: Hanken Grotesk, DM Mono, Doto, with each face's license. Ship them with the report so it renders offline. |
+| `light/` | **Light format**: `FORMAT.md` (what changes on a light ground), a worked example (a metro area's consumer health, four datasets), its renderers and data. Copy it and replace the content. |
+| `assets/CarbonArc_Wordmark_Gray800_RGB.svg` | Wordmark for light grounds (Light format). |
 | `assets/CarbonArc_Wordmark_White100_RGB.svg` | Wordmark for dark surfaces (symbol also included). |
 
 ## Build procedure
@@ -222,7 +226,7 @@ Run before any Carbon Arc artifact ships. Add analysis-specific items on top.
 - [ ] No claim contradicts a rendered chart label or table row.
 - [ ] Partial periods excluded everywhere, including quarterly aggregations of monthly windows.
 - [ ] Panel breaks detected, sized across geographies, disclosed.
-- [ ] Every source chip renders, naming a population plus insight ID.
+- [ ] Every source chip renders, naming the Carbon Arc dataset and the population (never an insight number: `ca-core` §5).
 - [ ] Chart law: no dual axes, pies, gauges, radar, mixed marks, >5 series; zero line on YoY; sorted snapshot bars; defended index baseline.
 - [ ] Numbers law: precision consistent; sign and currency order correct.
 - [ ] Legibility: every chart opened at desktop and phone width; no value label crosses a reference line, gridline, mark or another label.

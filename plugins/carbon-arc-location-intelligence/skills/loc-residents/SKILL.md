@@ -3,7 +3,7 @@ name: loc-residents
 description: "Use this skill when someone wants to know how the people who live in a metro area are spending: whether their spending fell, held or grew against comparable metro areas, whether they bought less often or spent more each time, whether growth came from more people spending or each spending more, and how a dated shock such as a storm or a plant closure hit them week by week. It reads card spending by residents, wherever they spend it. For what residents spend more and less on, category by category, use loc-spending-mix; for visits to the area's hotels, restaurants and stores, use loc-places. For a full report on a metro area, use location-report; on a venue, venue-report."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Residents: how are the people who live here spending?
@@ -72,7 +72,7 @@ covers (`setup-location.md`, "The gap and the normal range").
 it clears its test. **Never compare dollar levels** across metro areas. **Never divide across sources**:
 purchases, average purchase and spending per cardholder come from one panel; nothing here is divided by
 foot traffic, permits or population. **Sum the method split** before any ratio, except for cardholders,
-which use the in-person filter (`data-state.md`).
+which use the in-person filter (`card-panel.md`, trap 3).
 
 ## What this module will not say
 
@@ -91,10 +91,14 @@ another form shows the finding better (`carbon-arc-report-v2`, "Beyond the defau
 1. **Event run, the weekly shock**: one line, the indexed ratio, with the event marked and the normal swing
    in the subcaption.
 2. **The gap over time**: event run, spending and purchases as two monthly lines with the event marked;
-   trend run, the gap to each comparison group as two quarterly lines.
-3. **The purchase table** around the event, or for a trend run **the growth-split table**: each measure's
+   trend run, residents' spending year over year as a **rolling three-month** line per metro area (the
+   subject on top, the US dashed, comparison metro areas in gray): monthly growth swings by up to three
+   points with calendar effects, and three months removes the swing without hiding a turn.
+3. **Trend run, the split behind the headline**: the last twelve months against the prior twelve as one
+   stacked bar per metro area, purchases and average purchase, with total growth marked.
+4. **The purchase table** around the event, or for a trend run **the growth-split table**: each measure's
    gap to each group with the share of months ahead.
-4. **Trend run, the published context**: population and jobs by metro area beside the panel, marked as
+5. **Trend run, the published context**: population and jobs by metro area beside the panel, marked as
    public data.
 
 ## If this module is run on its own

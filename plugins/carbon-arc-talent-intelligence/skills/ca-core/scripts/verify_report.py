@@ -127,7 +127,7 @@ def main(path, quiet=False):
     return 1 if hits else 0
 
 def budgets(path, allow=2):
-    """Every <p> over the writing budget (ca-core section 5): more than 3 sentences or 50 words.
+    """Every <p>, and every Light-format callout, over the writing budget (ca-core section 5): more than 3 sentences or 50 words.
 
     Counts per paragraph, because a mean inside budget routinely hides paragraphs at double it. A bold
     run-in label ("<b>Label.</b> Text") counts as a sentence, on purpose. Exit 1 when more than `allow`
@@ -137,8 +137,11 @@ def budgets(path, allow=2):
     raw = open(path, encoding="utf-8").read()
     raw = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", raw)
     over, total = [], 0
-    for m in re.finditer(r"(?is)<p\b[^>]*>(.*?)</p>", raw):
-        text = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"(?s)<[^>]+>", " ", m.group(1)))).strip()
+    # Paragraphs, plus Light-format callouts, whose body sits in a <div> after the label (no <p>).
+    blocks = [m.group(1) for m in re.finditer(r"(?is)<p\b[^>]*>(.*?)</p>", raw)]
+    blocks += [m.group(1) for m in re.finditer(r"(?is)>\s*(?:Finding|Read with care)\s*</b>(.*?)</div>", raw)]
+    for body in blocks:
+        text = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"(?s)<[^>]+>", " ", body))).strip()
         if not text:
             continue
         total += 1

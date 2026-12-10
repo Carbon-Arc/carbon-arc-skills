@@ -14,8 +14,8 @@ Treat these call shapes as starting points: re-confirm every id with `get_insigh
 | `zip` | **failed** at month and quarter grain |
 | unset | errors |
 
-Ticket is `626 / 627`, never 629 (`card-core.md`). The transaction-method split on 627 applies here too
-(`carbonarc-mcp/references/data-state.md`).
+Ticket is `626 / 627`, never 629 (`card-core.md`). The transaction-method split applies here too
+(`carbonarc-mcp/references/datasets/card-panel.md`, traps 1 and 2).
 
 **When the category node carries spend only**, sum the named members' 627 for the volume read and say
 the decomposition covers the named members, not the node.

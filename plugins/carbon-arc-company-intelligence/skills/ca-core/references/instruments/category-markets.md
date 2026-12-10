@@ -48,9 +48,9 @@ Each is a candidate with a predicted observable, read as its own trend or rank b
 
 | Signal | Instrument (Oct 2026 prior) | Notes |
 |---|---|---|
-| Vehicle sales, new and used | **Vehicle Registration**, on `vehiclemake`, `vehiclemodel`, `country`, `state`, `dma` or `zip` entities; filter for new or used; **month grain only**; history from 2022 | Counts vehicles, not households or buyers. Month grain. Read same months year over year, or half against half where the history is short. A tearsheet labelled "new registration" carried a used value too, so check both values return before splitting |
+| Vehicle sales, new and used | **Vehicle Registration**, on `vehiclemake`, `vehiclemodel`, `country`, `state`, `dma` or `zip` entities; filter for new or used; **month grain only**; history from 2022 | Counts vehicles, not households or buyers. Read same months year over year, or half against half where the history is short. Check each year's level against published sales first (`carbonarc-mcp` `references/datasets/vehicle-registration.md`) |
 | Building and renovation activity | **Building permits** (count, job value, fees) | Counts permit records, which can be many per project; never call them homes or jobs. Trend and rank only. Check which geographies execute before planning around them |
-| Local wages and hiring | **SMB Workforce** wages by geography and industry; **Job Openings** on retailers | Wage growth is a ratio within one dataset and survives panel growth; worker counts do not |
+| Local wages and hiring | **SMB Workforce** wages by geography and industry; **Job Openings** on retailers | Worker-weighted wage growth within one industry survives panel growth; worker counts only as a place against the US. Traps and the geography test: `carbonarc-mcp` `references/datasets/smb-workforce.md` |
 | Housing | **Housing Indicator** (national series: new-home sales, starts, permits, completions, months' supply) | National only in discovery, so it frames the national path, not a market rank. No existing-home sales or mortgage-rate series was found; retrieve those from public sources as ▲ context if a claim needs them |
 
 ## Demand against supply
@@ -61,8 +61,8 @@ by side as ranks, never divided**:
 - **Demand**: the market's category share of its own wallet (above), and its growth.
 - **Supply**: category locations in the market from the foot traffic instrument's location list where it
   runs on the category at that geography, or the named members' store counts from research.
-  **Always pull the location count with any foot traffic figure**: a visit trend can be nothing but the
-  location list growing or freezing.
+  Foot traffic's rules (visits per location only, never a closure count) are in `carbonarc-mcp`
+  `references/datasets/foot-traffic.md`.
 
 Markets where demand ranks well above supply are named. The caption says *a ranking of observed demand,
 not a site recommendation*.

@@ -12,7 +12,7 @@ boundary"). Say that once on the tab.
 | **124734** Retention Number of Shoppers | **New customers**: shopped in the starting period, with no transaction at the brand in the 12 months before | Spine |
 | **232620** Base Retention Number of Shoppers | **Everyone** who shopped in the starting period | Spine |
 | **124735** / **232621** | The same two, **by generation** | The generation cut. Rates only; see "By generation" |
-| 576–581 Churn Rate / Retained / Churned / New Loyal Customers | Loyal Shopper groups | **Frozen** look-alikes on the US Detailed panel (history 01/2019–08/2025). History only, never the spine (`carbonarc-mcp` `references/data-state.md`) |
+| 576–581 Churn Rate / Retained / Churned / New Loyal Customers | Loyal Shopper groups | **Frozen** look-alikes on the US Detailed panel (history 01/2019–08/2025). History only, never the spine (`carbonarc-mcp` `references/datasets/card-panel.md`, "Which insights") |
 
 Both spines sit on **Credit Card – US Complete Panel**, the same panel as 626, and attach to retailer,
 product and service representations. **Retention rate** is the share of the group that transacts again in

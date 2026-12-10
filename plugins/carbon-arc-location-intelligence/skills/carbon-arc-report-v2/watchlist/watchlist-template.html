@@ -1,0 +1,7156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Arc watchlist</title>
+<!--
+  Carbon Arc weekly watchlist — template v1.14 (list from canvas board "Iteration 2 · one list, status in the row").
+  v1.14 (Deep dive): an open row ends in one block (and says how much of the flagged move is the control, from deepDive.anchor.composition) that hands the name to a full report as a new run, from the
+  optional row.deepDive the builder writes: the report's name, and for a flagged row the inflection it is anchored
+  on (the metric, when it crossed the flag line and when the move began, the weeks searched for the events behind
+  it and the same weeks a year earlier, and any events on file there). A Copy prompt button copies deepDive.prompt;
+  "See the prompt" shows it. Without the field the page renders as v1.13.
+  v1.13 (Compare): the axis fits the data, leaving out at most each line's two highest and two lowest points, and
+  only spikes (never the latest; pinned to the edge and named in one clause per name), in place of the fixed ±100% clip; a line under the chart says when one
+  name stretches the axis to twice what the others need. A YoY / Share of set switch draws each name's share of the
+  list's spend or transactions from the optional row.levels (older data: the year overlays' levels).
+  v1.12 (Compare): a chart above the list draws each name's YoY on one axis, read from the series Why it's flagged
+  already carries (history.<gran>.<key>.why.name; else the overlay's yoy), with the median of the list dotted.
+  Up to five lines at once, each its own color, every name treated alike; a toggle per name, a metric and a
+  Weekly / Monthly switch, and a readout of the hovered period. It opens on the optional meta.compare.defaults,
+  else the five names at the top of the list; meta.compare.show false hides it. Older data renders with it.
+  v1.11 (one list, scan first): the Worth a look / Normal range sections become one list sorted by largest σ, with
+  a status pill per row (Flag ↓/↑ filled, Edging ↓/↑ outlined, Normal plain) and the metric that set it; every
+  metric cell shows its value and σ, filled past the flag line and tinted past the edging line; dashed rules mark
+  where the list crosses each line. The gauge and Biggest move columns go; row.note moves to a Read column; the
+  trend cell adds its latest value and change over the series (optional columns.trend.unit / .step); the tail
+  cell names the row's control (optional row.control, else its Why it's flagged controlName). Header: one title
+  (meta.title), meta.subtitle under it, "Data to <meta.fill>" at the right; meta.eyebrow is no longer shown. The
+  flag-line chips move to the footer. Every row starts closed. The open-row view is unchanged.
+  v1.3 adds optional fields: meta.rangeLabel, meta.periodLabel, row.note, history[gran][key].unit / .zLabel.
+  v1.5: the year overlay can also fill the weekly view (rolling 4-week totals; optional headLabel, and the
+  row's σ printed under the chart).
+  v1.10 (fewer things on screen at once): an open row's two title lines become one ("<name> · Why it's flagged ·
+  each rolling 4 weeks' YoY to <meta.cut>, against its <control>"; meta.cut/meta.fill are optional display dates);
+  the bar charts' "gray band" label is said once in the caption under them; the year overlays sit behind a
+  "Show levels against one and two years earlier" button, closed by default when Why it's flagged is shown;
+  an optional meta.warning prints as a Data note above the table; the σ definition, meta.note and the full
+  source move into a Sources & methods section at the bottom, closed by default. Every label names the line it
+  uses: the gauge band and Worth a look use the edging line, the Why it's flagged bands use the flag line.
+  Older data renders: a note with no warning simply moves into Sources & methods.
+  v1.9: optional meta.thresholds (the flag-line choices offered) and meta.watchGap (flag line minus edging line,
+  default 0.5), so a list can use flag lines calibrated from its own history. Without them it renders as v1.8.
+  v1.8: Why it's flagged, above the cards in both views: per flagged metric, the name's YoY against its
+  control's, then the series its σ is measured on as bars with the normal range shaded. Reads the optional
+  history[gran][key].why (monthly: calendar months, with a monthly σ of its own); when present it replaces At a
+  glance. Older data renders as v1.7.
+  v1.7: At a glance charts above the cards draw each flagged metric's YoY (spend, transactions, ticket), one chart
+  per column group (a dataset), from the overlay entries' yoy; no new fields.
+  v1.6: an optional row.brands (a ticker's brands, each with its own metrics and history) adds a brand picker
+  above the cards; picking a brand redraws the same cards for it. history entries may carry contrib/total.
+  v1.4 adds the year overlay: a history entry with "kind": "years" draws three lines of levels (this year, a
+  year earlier, two years earlier) instead of bars. Fields are in CONTRACT.md.
+  To make a new watchlist, replace ONLY the JSON inside <script id="watchlist-data">.
+  The data contract is in HANDOFF.md. Do not hand-edit the renderer below.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Carbon Arc Rebrand Design System. Marund faces are licensed; Hanken Grotesk / DM Mono are the system's own fallbacks. */
+  --ca-font-sans:"26A1 Marund","Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --ca-font-corner:"26A1 Marund Corner","26A1 Marund","Hanken Grotesk",-apple-system,sans-serif;
+  --ca-font-mono:"26A1 Marund Mono","DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --bg:#EDEDED; --surface:#FFFFFF; --text:#151515; --text-2:#323232; --muted:#545454; --subtle:#7D7D7D;
+  --rule:#E0E0E0; --rule-strong:#151515; --track:#EDEDED; --band:#CACACA; --hover:#F7F7F7; --open:#FAFAFA;
+  --accent:#FF7125; --accent-soft:#FFF4EE; --accent-line:#FFC6A8;
+  --radius-card:24px; --radius-pill:100px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:var(--ca-font-sans);color:var(--text)}
+.page{padding:32px 40px 48px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.eyebrow,.mono{font-family:var(--ca-font-mono)}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.titles{display:flex;flex-direction:column;gap:8px}
+.titleline{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-family:var(--ca-font-corner);font-weight:500;font-size:56px;line-height:1;letter-spacing:-.02em}
+.sub{font-size:15px;color:var(--muted)}
+.asof{font-family:var(--ca-font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag-illustrative{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:var(--radius-pill);border:1px dashed var(--subtle);font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:var(--radius-pill);padding:4px 4px 4px 16px}
+.seg>span{font-size:13px;color:var(--muted);white-space:nowrap}
+.chip{height:36px;padding:0 12px;border-radius:var(--radius-pill);cursor:pointer;font-family:var(--ca-font-mono);font-size:11px;font-weight:500;letter-spacing:.04em;background:var(--surface);color:var(--text-2);border:1px solid var(--band)}
+.chip[aria-pressed="true"]{background:var(--accent);color:#000;border-color:var(--accent)}
+.chip.dark[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+.chip.sm{height:32px}
+.btn{height:44px;padding:0 20px;border-radius:var(--radius-pill);border:0;font-family:var(--ca-font-mono);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn.secondary{background:#323232;color:#fff}.btn.primary{background:var(--accent);color:#000}
+.chip:focus-visible,.btn:focus-visible,.namebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border-radius:var(--radius-card);padding:8px 12px 12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right;padding:10px 8px;white-space:nowrap}
+th.l,td.l{text-align:left}
+th.hwrap{white-space:normal;line-height:1.4;vertical-align:bottom}
+td{padding:10px 8px;border-top:1px solid var(--rule);text-align:right;font-size:14px;color:var(--text);white-space:nowrap}
+tr.grp th{padding-top:18px;padding-bottom:0;color:var(--text);font-weight:700}
+tr.grp th span{display:block;border-bottom:1px solid var(--rule-strong);padding-bottom:6px}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover td{background:var(--hover)}
+tbody tr.row.open td{background:var(--open)}
+td.section{padding:16px 12px 12px}
+td.section.moved{border-top:0;background:var(--accent-soft);border-bottom:1px solid var(--accent-line)}
+td.section.normal{background:var(--hover);border-bottom:1px solid var(--rule);border-top:2px solid var(--rule-strong)}
+.sec{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sec .dot{display:inline-block;width:12px;height:12px;border-radius:50%}
+.sec .t{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.sec .d{font-family:var(--ca-font-mono);font-size:12px;color:var(--text-2)}
+.name{display:flex;flex-direction:column;gap:4px}
+.namebtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.01em;color:#000}
+.chev{display:inline-block;width:12px;color:var(--muted);transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.open .chev{transform:rotate(90deg)}
+.meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);padding-left:20px}
+.meta .tk{font-family:var(--ca-font-mono);font-size:11px;letter-spacing:.06em}
+.note{display:block;padding-left:20px;max-width:260px;font-size:12px;line-height:1.35;color:var(--text-2);white-space:normal}
+.status{display:flex;flex-direction:column;gap:6px}
+.word{font-size:14px;line-height:1.2;white-space:nowrap}
+.gauge{position:relative;display:block;height:16px;width:170px}
+.gauge span{position:absolute}
+.gauge .track{left:0;right:0;top:5px;height:6px;border-radius:var(--radius-pill);background:var(--track)}
+.gauge .band{top:5px;height:6px;border-radius:var(--radius-pill);background:var(--band)}
+.gauge .tick{top:0;width:1px;height:16px;background:var(--rule-strong)}
+.gauge .pt{top:1px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.val{display:inline-block;min-width:56px;padding:4px 8px;border-radius:var(--radius-pill);text-align:right}
+.top{display:flex;align-items:center;gap:8px}
+.top .lbl{font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);white-space:normal;max-width:84px;line-height:1.3}
+.detail td{padding:0 12px 20px;background:var(--open);border-top:0;white-space:normal}
+.detail .in{display:flex;flex-direction:column;gap:16px;padding:8px 4px 0 32px}
+.detail .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.detail .ttl{font-family:var(--ca-font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+.detail .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.mcard{background:var(--surface);border-radius:var(--radius-card);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.mcard svg .hit{fill:transparent;cursor:crosshair}
+.mcard svg .hit:hover{fill:rgba(21,21,21,.06)}
+.wl-tip{position:fixed;z-index:50;pointer-events:none;background:#151515;color:#fff;font-family:var(--ca-font-mono);font-size:11px;letter-spacing:.04em;line-height:1.4;padding:6px 12px;border-radius:var(--radius-pill);white-space:nowrap;opacity:0;transition:opacity .15s cubic-bezier(.4,0,.2,1)}
+.mcard .lbl{font-family:var(--ca-font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.mcard .v{display:flex;align-items:baseline;gap:8px}
+.mcard .big{font-size:26px;font-weight:700}
+.mcard .s{font-size:12px;color:var(--muted)}
+.mcard .ax{display:flex;justify-content:space-between;font-family:var(--ca-font-mono);font-size:10px;color:var(--muted)}
+.yo{display:flex;gap:8px;align-items:stretch}
+.yo .ya{display:flex;flex-direction:column;justify-content:space-between;font-family:var(--ca-font-mono);font-size:10px;color:var(--muted);text-align:right;min-width:44px;padding:2px 0}
+.yo .pl{flex:1;min-width:0}
+.xl{display:flex;font-family:var(--ca-font-mono);font-size:10px;color:var(--muted);margin-left:52px}
+.xl span{flex:1;text-align:center;white-space:nowrap}
+.yl{display:flex;flex-wrap:wrap;gap:16px;font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.yl i{display:inline-block;width:20px;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.yr{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:12px;color:var(--muted)}
+.yr b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums;margin-right:4px}
+.bpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bpick .k{font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);margin-right:4px}
+footer{display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.45;color:var(--text-2)}
+footer .seg{align-self:flex-start;flex-wrap:wrap}
+footer .hint{font-size:13px;color:var(--muted);padding:0 12px 0 6px}
+footer .how{margin:0;max-width:1000px;color:var(--muted)}
+footer .legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+footer .sw{display:inline-block;width:28px;height:16px;border-radius:6px;vertical-align:middle;margin-right:8px}
+footer .src{font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+/* v1.11 single list */
+tr.hd th{border-bottom:1px solid var(--rule-strong);padding-bottom:12px}
+tbody tr.row td{border-top:0;border-bottom:1px solid var(--track);padding:8px}
+.status{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:var(--radius-pill);border:1px solid transparent;font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.pill i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid;box-sizing:border-box}
+.drv{font-size:11px;padding-left:2px;white-space:nowrap}
+.name{flex-direction:row;align-items:baseline;gap:10px}
+.name .tk{font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}
+.mc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:6px 10px;border-radius:10px}
+.mc .v{font-size:15px;font-weight:500}
+.mc .z{font-family:var(--ca-font-mono);font-size:11px;color:var(--subtle)}
+td .note{display:block;padding-left:0;max-width:none;min-width:180px;font-size:13px;line-height:1.4;color:var(--text-2);white-space:normal}
+/* v1.11: a list with 5 or 6 metrics uses narrower columns so it fits a 1440px window without scrolling sideways */
+table.dense td .note{min-width:150px}
+table.dense .mc{padding:6px 8px}
+table.dense .mc .z{font-size:10px}
+table.dense .drv{white-space:normal;max-width:112px}
+table.dense .tr{gap:8px}
+table.dense .tr svg{width:52px}
+table.dense .trv .b{max-width:96px}
+table.dense td .tl .b{font-size:10.5px}
+table.dense tr.hd th:last-child{min-width:112px}
+.tr{display:flex;align-items:center;gap:10px}
+.tr svg{width:72px;height:28px;flex-shrink:0}
+.trv,.tl{display:flex;flex-direction:column;gap:1px}
+.tl{align-items:flex-end}
+.trv .a,.tl .a{font-size:14px;font-weight:500}
+.trv .b{font-family:var(--ca-font-mono);font-size:10px;color:var(--subtle)}
+.tl .b{font-size:11px;color:var(--subtle);white-space:normal;text-align:right}
+tr.cut td{padding:0 8px;border:0;height:22px}
+tr.cut div{display:flex;align-items:center;gap:12px}
+tr.cut div>span{flex:1 1 auto;border-top:1px dashed}
+tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+/* v1.12 Compare: every name's YoY on one chart, up to five at a time */
+.cmp{background:var(--surface);border-radius:var(--radius-card);padding:24px 28px 20px;display:flex;flex-direction:column;gap:18px}
+.cmp .c-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px}
+.cmp .c-ttl{display:flex;flex-direction:column;gap:4px}
+.cmp h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.cmp .c-sub{font-size:13px;color:var(--muted)}
+.cmp .c-segs{display:flex;flex-wrap:wrap;gap:8px}
+.cmp .c-sg{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:var(--bg);border-radius:22px;padding:4px;max-width:100%}
+.cmp .c-sg .chip{border-color:transparent;background:transparent}
+.cmp .c-sg .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+.cmp .c-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.cmp .c-cnt{font-family:var(--ca-font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2)}
+.cmp .c-lk{height:32px;padding:0 10px;border:0;background:transparent;cursor:pointer;font-family:var(--ca-font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);text-decoration:underline}
+.cmp .c-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cmp .c-bt{height:44px;padding:0 14px;border-radius:var(--radius-pill);cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-family:var(--ca-font-sans);font-size:14px;font-weight:500;border:1px dashed var(--band);background:var(--hover);color:var(--muted)}
+.cmp .c-bt[aria-pressed="true"]{border:1px solid var(--text);background:var(--surface);color:var(--text);padding-left:12px}
+.cmp .c-bt[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
+.cmp .c-bt .c-lv{font-family:var(--ca-font-mono);font-size:11px;color:var(--muted)}
+.cmp .c-alert{font-size:13px;color:var(--text-2)}
+.cmp .c-body{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.cmp .c-col{flex:999 1 640px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.cmp .c-row{display:flex}
+.cmp .c-ya,.cmp .c-el{position:relative;height:340px;flex-shrink:0}
+.cmp .c-ya{width:48px}.cmp .c-el{width:128px}
+.cmp .c-ya span{position:absolute;right:8px;transform:translateY(-50%);font-family:var(--ca-font-mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.cmp .c-el span{position:absolute;left:10px;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.cmp .c-el i,.cmp .c-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cmp .c-plot{position:relative;flex:1 1 auto;min-width:0;height:340px;cursor:crosshair}
+.cmp .c-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cmp .c-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted)}
+.cmp .c-xa{position:relative;height:16px;margin:0 128px 0 48px}
+.cmp .c-xa span{position:absolute;transform:translateX(-50%);font-family:var(--ca-font-mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.cmp .c-lg{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding-left:48px;font-size:12px;color:var(--muted)}
+.cmp .c-lg span{display:inline-flex;align-items:center;gap:6px}
+.cmp .c-rd{flex:1 1 300px;min-width:280px;background:var(--hover);border-radius:var(--radius-card);padding:20px 20px 16px;display:flex;flex-direction:column;gap:12px}
+.cmp .c-pd{font-size:18px;font-weight:700}
+.cmp .c-rt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:12px;row-gap:10px;align-items:center;font-size:14px}
+.cmp .c-rt .h{font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cmp .c-rt .r{text-align:right}
+.cmp .c-rt .v{font-weight:700;font-variant-numeric:tabular-nums}
+.cmp .c-rt .g{font-family:var(--ca-font-mono);font-size:11px;color:var(--muted)}
+.cmp .c-rt .nm{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.cmp .c-rt .nm b{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp .c-rt .md{border-top:1px solid var(--rule);padding-top:10px}
+.cmp .c-ft{margin:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.cmp button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:720px){.cmp{padding:20px 16px}.cmp .c-el{display:none}.cmp .c-xa{margin-right:0}.cmp .c-ya{width:40px}.cmp .c-xa{margin-left:40px}.cmp .c-lg{padding-left:0}}
+@media (max-width:720px){.page{padding:20px 16px 32px}h1{font-size:40px}}
+.dd{margin-top:14px;padding:14px 16px;border:1px solid var(--band);border-left:3px solid var(--text);border-radius:12px;background:#FAFAFA;display:flex;flex-direction:column;gap:7px;max-width:900px}
+.dd.plain{border-left-color:var(--band);background:var(--surface)}
+.dd .nh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dd .nk{font-family:var(--ca-font-mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+.dd.plain .nk{color:var(--muted)}
+.dd .ns{font-family:var(--ca-font-mono);font-size:10.5px;letter-spacing:.04em;color:var(--muted)}
+.dd .nq{margin:0;font-size:14.5px;font-weight:600;line-height:1.4;color:var(--text)}
+.dd.plain .nq{font-weight:500;font-size:13.5px;color:var(--text-2)}
+.dd dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--text-2)}
+.dd dt{font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.dd dd{margin:0}
+.dd .lap{margin:0;font-size:12.5px;color:var(--muted)}
+.dd .na{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.dd pre{margin:6px 0 0;padding:10px 12px;background:#F1F1F1;border-radius:8px;font-family:var(--ca-font-mono);font-size:11.5px;line-height:1.5;white-space:pre-wrap;color:var(--text-2)}
+.dd .copied{font-family:var(--ca-font-mono);font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="page"><div class="wrap" id="app"></div></div>
+
+<script type="application/json" id="watchlist-data">
+{
+ "meta": {
+  "title": "Consumer core watchlist",
+  "subtitle": "Week of Nov 9 – 15, 2026",
+  "illustrative": true,
+  "palette": "greenred",
+  "defaultThreshold": 2.0,
+  "note": "WoW is context and is never flagged.",
+  "warning": "Read the latest weeks with care: <what the builder's shared-dip check found>.",
+  "cut": "Nov 13, 2026",
+  "fill": "Nov 15, 2026",
+  "source": "■ Carbon Arc <dataset name> (<insight ids>) · Data through <date>",
+  "detailTitles": {
+   "weekly": "Weekly YoY · 13 weeks to Nov 15, 2026",
+   "monthly": "Monthly YoY · 12 months to Nov 2026, month to date"
+  },
+  "sigmaDefinition": "distance from the name’s own weekly YoY, trailing 52 weeks"
+ },
+ "columns": {
+  "groups": [
+   {
+    "label": "Card spend",
+    "span": 2
+   },
+   {
+    "label": "What moved it",
+    "span": 2
+   },
+   {
+    "label": "Other signals, YoY",
+    "span": 2
+   },
+   {
+    "label": "Context",
+    "span": 2
+   }
+  ],
+  "metrics": [
+   {
+    "key": "spend",
+    "header": "YoY",
+    "label": "Card spend",
+    "flag": true
+   },
+   {
+    "key": "spend_wow",
+    "header": "WoW",
+    "label": "Card spend WoW",
+    "flag": false
+   },
+   {
+    "key": "txns",
+    "header": "Transactions",
+    "label": "Transactions",
+    "flag": true
+   },
+   {
+    "key": "ticket",
+    "header": "Avg ticket",
+    "label": "Avg ticket",
+    "flag": true
+   },
+   {
+    "key": "foot",
+    "header": "Foot traffic",
+    "label": "Foot traffic",
+    "flag": true
+   },
+   {
+    "key": "web",
+    "header": "Web & app",
+    "label": "Web & app",
+    "flag": true
+   }
+  ],
+  "trend": {
+   "header": "13-wk spend YoY",
+   "name": "card spend YoY"
+  },
+  "tail": {
+   "header": "Share 1W",
+   "format": "pct"
+  }
+ },
+ "rows": [
+  {
+   "name": "Brand A",
+   "tag": "TKA",
+   "category": "Fast casual",
+   "metrics": {
+    "spend": {
+     "value": -11.8,
+     "z": -2.6
+    },
+    "spend_wow": {
+     "value": -6.2,
+     "z": null
+    },
+    "txns": {
+     "value": -9.4,
+     "z": -2.3
+    },
+    "ticket": {
+     "value": -2.6,
+     "z": -0.6
+    },
+    "foot": {
+     "value": -8.1,
+     "z": -1.9
+    },
+    "web": {
+     "value": -4.0,
+     "z": -0.8
+    }
+   },
+   "trend": [
+    -4.8,
+    -3.7,
+    -6.7,
+    -5.9,
+    -5.0,
+    -7.5,
+    -5.8,
+    -4.2,
+    -6.2,
+    -4.7,
+    -6.4,
+    -10.1,
+    -11.8
+   ],
+   "trendZ": -2.6,
+   "tail": -4.1,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -4.8,
+       -3.7,
+       -6.7,
+       -5.9,
+       -5.0,
+       -7.5,
+       -5.8,
+       -4.2,
+       -6.2,
+       -4.7,
+       -6.4,
+       -10.1,
+       -11.8
+      ],
+      "mean": -5.52,
+      "sd": 2.42
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -4.1,
+       -6.4,
+       -4.5,
+       -4.2,
+       -5.7,
+       -3.4,
+       -3.2,
+       -5.3,
+       -3.7,
+       -4.2,
+       -7.4,
+       -7.7,
+       -9.4
+      ],
+      "mean": -4.51,
+      "sd": 2.13
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -2.8,
+       -2.3,
+       -1.0,
+       -2.2,
+       -1.5,
+       -0.4,
+       -2.1,
+       -1.9,
+       -1.1,
+       -2.8,
+       -2.4,
+       -2.1,
+       -2.6
+      ],
+      "mean": -1.7,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -5.8,
+       -3.4,
+       -3.9,
+       -4.8,
+       -2.8,
+       -4.1,
+       -5.6,
+       -3.8,
+       -4.9,
+       -5.7,
+       -4.9,
+       -6.7,
+       -8.1
+      ],
+      "mean": -4.35,
+      "sd": 1.97
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -2.5,
+       -1.8,
+       -3.2,
+       -2.3,
+       -2.1,
+       -3.9,
+       -3.0,
+       -2.6,
+       -3.8,
+       -2.4,
+       -2.5,
+       -3.7,
+       -4.0
+      ],
+      "mean": -2.8,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -5.1,
+       -4.4,
+       -6.2,
+       -5.7,
+       -5.2,
+       -6.7,
+       -5.7,
+       -4.7,
+       -6.0,
+       -7.3,
+       -9.4,
+       -9.9
+      ],
+      "mean": -5.52,
+      "sd": 2.42
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -4.3,
+       -5.6,
+       -4.5,
+       -4.3,
+       -5.2,
+       -3.8,
+       -3.8,
+       -5.0,
+       -4.0,
+       -6.0,
+       -8.1,
+       -7.9
+      ],
+      "mean": -4.51,
+      "sd": 2.13
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -2.3,
+       -2.1,
+       -1.3,
+       -2.0,
+       -1.6,
+       -0.9,
+       -1.9,
+       -1.8,
+       -1.4,
+       -2.4,
+       -2.4,
+       -2.3
+      ],
+      "mean": -1.7,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -5.2,
+       -3.8,
+       -4.1,
+       -4.6,
+       -3.4,
+       -4.2,
+       -5.1,
+       -4.0,
+       -4.7,
+       -6.2,
+       -6.6,
+       -7.0
+      ],
+      "mean": -4.35,
+      "sd": 1.97
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -2.6,
+       -2.2,
+       -3.0,
+       -2.5,
+       -2.4,
+       -3.5,
+       -2.9,
+       -2.7,
+       -3.4,
+       -3.1,
+       -3.4,
+       -3.6
+      ],
+      "mean": -2.8,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand B",
+   "tag": "TKB",
+   "category": "Footwear",
+   "metrics": {
+    "spend": {
+     "value": 14.2,
+     "z": 2.4
+    },
+    "spend_wow": {
+     "value": 8.9,
+     "z": null
+    },
+    "txns": {
+     "value": 10.1,
+     "z": 1.8
+    },
+    "ticket": {
+     "value": 3.7,
+     "z": 1.1
+    },
+    "foot": {
+     "value": 6.0,
+     "z": 1.0
+    },
+    "web": {
+     "value": 22.5,
+     "z": 2.7
+    }
+   },
+   "trend": [
+    9.9,
+    8.4,
+    6.4,
+    8.7,
+    7.0,
+    5.5,
+    8.7,
+    7.9,
+    6.9,
+    9.9,
+    8.3,
+    6.4,
+    14.2
+   ],
+   "trendZ": 2.4,
+   "tail": 2.3,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       9.9,
+       8.4,
+       6.4,
+       8.7,
+       7.0,
+       5.5,
+       8.7,
+       7.9,
+       6.9,
+       9.9,
+       8.3,
+       6.4,
+       14.2
+      ],
+      "mean": 7.71,
+      "sd": 2.7
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       5.3,
+       4.8,
+       6.8,
+       5.1,
+       5.5,
+       7.9,
+       6.2,
+       6.0,
+       7.6,
+       5.2,
+       4.8,
+       6.8,
+       10.1
+      ],
+      "mean": 6.12,
+      "sd": 2.21
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.7,
+       2.3,
+       2.2,
+       1.3,
+       3.1,
+       2.8,
+       1.4,
+       2.6,
+       2.0,
+       0.7,
+       2.3,
+       2.2,
+       3.7
+      ],
+      "mean": 2.05,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.9,
+       5.2,
+       3.8,
+       4.7,
+       5.7,
+       3.6,
+       4.1,
+       4.7,
+       2.9,
+       3.9,
+       5.2,
+       3.7,
+       6.0
+      ],
+      "mean": 4.28,
+      "sd": 1.72
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       14.9,
+       13.0,
+       11.9,
+       15.4,
+       12.1,
+       10.2,
+       13.5,
+       11.1,
+       10.4,
+       15.0,
+       12.9,
+       12.0,
+       22.5
+      ],
+      "mean": 12.51,
+      "sd": 3.7
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       9.0,
+       8.1,
+       6.9,
+       8.3,
+       7.3,
+       6.4,
+       8.3,
+       7.8,
+       7.2,
+       9.0,
+       8.1,
+       12.3
+      ],
+      "mean": 7.71,
+      "sd": 2.7
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       5.6,
+       5.3,
+       6.5,
+       5.5,
+       5.7,
+       7.2,
+       6.1,
+       6.0,
+       7.0,
+       5.6,
+       5.4,
+       8.9
+      ],
+      "mean": 6.12,
+      "sd": 2.21
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.3,
+       2.2,
+       2.1,
+       1.6,
+       2.7,
+       2.5,
+       1.7,
+       2.4,
+       2.0,
+       1.3,
+       2.2,
+       3.2
+      ],
+      "mean": 2.05,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       4.0,
+       4.8,
+       4.0,
+       4.5,
+       5.1,
+       3.9,
+       4.1,
+       4.6,
+       3.5,
+       4.1,
+       4.8,
+       5.5
+      ],
+      "mean": 4.28,
+      "sd": 1.72
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       13.9,
+       12.8,
+       12.2,
+       14.2,
+       12.3,
+       11.1,
+       13.1,
+       11.6,
+       11.3,
+       14.0,
+       12.8,
+       19.5
+      ],
+      "mean": 12.51,
+      "sd": 3.7
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand C",
+   "tag": "Private",
+   "category": "Quick service",
+   "metrics": {
+    "spend": {
+     "value": 24.8,
+     "z": 0.4
+    },
+    "spend_wow": {
+     "value": 1.2,
+     "z": null
+    },
+    "txns": {
+     "value": 19.0,
+     "z": 0.3
+    },
+    "ticket": {
+     "value": 4.9,
+     "z": 0.6
+    },
+    "foot": {
+     "value": 17.2,
+     "z": 0.5
+    },
+    "web": {
+     "value": 9.1,
+     "z": 0.2
+    }
+   },
+   "trend": [
+    26.6,
+    22.2,
+    23.2,
+    24.8,
+    20.1,
+    21.9,
+    24.8,
+    21.4,
+    24.0,
+    26.5,
+    23.0,
+    24.3,
+    24.8
+   ],
+   "trendZ": 0.4,
+   "tail": null,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       26.6,
+       22.2,
+       23.2,
+       24.8,
+       20.1,
+       21.9,
+       24.8,
+       21.4,
+       24.0,
+       26.5,
+       23.0,
+       24.3,
+       24.8
+      ],
+      "mean": 23.21,
+      "sd": 3.98
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       15.7,
+       17.9,
+       18.2,
+       15.5,
+       18.9,
+       19.8,
+       17.0,
+       19.7,
+       19.4,
+       15.6,
+       18.3,
+       18.7,
+       19.0
+      ],
+      "mean": 18.02,
+      "sd": 3.28
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.1,
+       4.5,
+       3.2,
+       3.8,
+       5.3,
+       3.8,
+       3.9,
+       4.9,
+       3.0,
+       3.2,
+       4.6,
+       4.3,
+       4.9
+      ],
+      "mean": 3.95,
+      "sd": 1.59
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       16.5,
+       15.9,
+       14.6,
+       18.0,
+       16.7,
+       14.3,
+       16.9,
+       15.0,
+       13.1,
+       16.6,
+       16.3,
+       16.3,
+       17.2
+      ],
+      "mean": 15.67,
+      "sd": 3.06
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       9.9,
+       8.0,
+       9.5,
+       10.1,
+       7.5,
+       8.5,
+       9.0,
+       6.9,
+       8.6,
+       9.8,
+       8.4,
+       9.2,
+       9.1
+      ],
+      "mean": 8.68,
+      "sd": 2.09
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       25.2,
+       22.6,
+       23.2,
+       24.1,
+       21.4,
+       22.4,
+       24.1,
+       22.1,
+       23.7,
+       25.1,
+       24.0,
+       24.3
+      ],
+      "mean": 23.21,
+      "sd": 3.98
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       16.6,
+       18.0,
+       18.1,
+       16.5,
+       18.6,
+       19.1,
+       17.4,
+       19.0,
+       18.8,
+       17.4,
+       18.7,
+       18.7
+      ],
+      "mean": 18.02,
+      "sd": 3.28
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       3.5,
+       4.3,
+       3.5,
+       3.9,
+       4.8,
+       3.9,
+       3.9,
+       4.5,
+       3.4,
+       4.0,
+       4.7,
+       4.6
+      ],
+      "mean": 3.95,
+      "sd": 1.59
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       16.2,
+       15.8,
+       15.0,
+       17.1,
+       16.3,
+       14.9,
+       16.4,
+       15.3,
+       14.1,
+       16.5,
+       16.7,
+       16.7
+      ],
+      "mean": 15.67,
+      "sd": 3.06
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       9.4,
+       8.3,
+       9.2,
+       9.5,
+       8.0,
+       8.6,
+       8.9,
+       7.6,
+       8.7,
+       9.3,
+       8.8,
+       9.0
+      ],
+      "mean": 8.68,
+      "sd": 2.09
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand D",
+   "tag": "TKD",
+   "category": "Home furnishings",
+   "metrics": {
+    "spend": {
+     "value": -3.1,
+     "z": -2.1
+    },
+    "spend_wow": {
+     "value": -9.8,
+     "z": null
+    },
+    "txns": {
+     "value": -5.5,
+     "z": -1.6
+    },
+    "ticket": {
+     "value": 2.5,
+     "z": 0.7
+    },
+    "foot": {
+     "value": null,
+     "z": null
+    },
+    "web": {
+     "value": -12.4,
+     "z": -2.2
+    }
+   },
+   "trend": [
+    0.6,
+    -0.4,
+    0.8,
+    -0.1,
+    -1.2,
+    0.4,
+    -0.1,
+    -0.7,
+    1.1,
+    0.6,
+    -0.4,
+    0.9,
+    -3.1
+   ],
+   "trendZ": -2.1,
+   "tail": -6.8,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.6,
+       -0.4,
+       0.8,
+       -0.1,
+       -1.2,
+       0.4,
+       -0.1,
+       -0.7,
+       1.1,
+       0.6,
+       -0.4,
+       0.9,
+       -3.1
+      ],
+      "mean": 0.05,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -3.7,
+       -2.3,
+       -3.7,
+       -3.7,
+       -1.8,
+       -2.9,
+       -3.0,
+       -1.4,
+       -3.1,
+       -3.6,
+       -2.3,
+       -3.7,
+       -5.5
+      ],
+      "mean": -2.84,
+      "sd": 1.66
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.5,
+       1.4,
+       0.4,
+       2.2,
+       2.2,
+       1.0,
+       2.3,
+       1.8,
+       0.3,
+       1.6,
+       1.4,
+       0.4,
+       2.5
+      ],
+      "mean": 1.45,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -6.8,
+       -7.5,
+       -4.8,
+       -6.6,
+       -8.1,
+       -6.0,
+       -7.8,
+       -8.8,
+       -5.8,
+       -6.9,
+       -7.5,
+       -4.8,
+       -12.4
+      ],
+      "mean": -6.93,
+      "sd": 2.49
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.4,
+       -0.2,
+       0.5,
+       -0.0,
+       -0.7,
+       0.2,
+       -0.0,
+       -0.4,
+       0.7,
+       0.4,
+       -0.2,
+       -2.2
+      ],
+      "mean": 0.05,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -3.3,
+       -2.5,
+       -3.4,
+       -3.4,
+       -2.2,
+       -2.9,
+       -2.9,
+       -2.0,
+       -3.0,
+       -3.3,
+       -2.5,
+       -4.7
+      ],
+      "mean": -2.84,
+      "sd": 1.66
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.5,
+       1.4,
+       0.8,
+       1.9,
+       1.9,
+       1.2,
+       1.9,
+       1.6,
+       0.7,
+       1.5,
+       1.4,
+       2.2
+      ],
+      "mean": 1.45,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -6.9,
+       -7.3,
+       -5.7,
+       -6.7,
+       -7.6,
+       -6.4,
+       -7.5,
+       -8.0,
+       -6.3,
+       -6.9,
+       -7.3,
+       -10.8
+      ],
+      "mean": -6.93,
+      "sd": 2.49
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand E",
+   "tag": "Private",
+   "category": "Apparel",
+   "metrics": {
+    "spend": {
+     "value": 9.6,
+     "z": 1.6
+    },
+    "spend_wow": {
+     "value": 3.1,
+     "z": null
+    },
+    "txns": {
+     "value": 7.0,
+     "z": 1.2
+    },
+    "ticket": {
+     "value": 2.4,
+     "z": 0.4
+    },
+    "foot": {
+     "value": 5.2,
+     "z": 0.9
+    },
+    "web": {
+     "value": 12.0,
+     "z": 1.7
+    }
+   },
+   "trend": [
+    5.8,
+    6.4,
+    7.5,
+    4.8,
+    5.3,
+    6.8,
+    4.8,
+    6.1,
+    7.9,
+    5.8,
+    6.5,
+    7.4,
+    9.6
+   ],
+   "trendZ": 1.6,
+   "tail": null,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       5.8,
+       6.4,
+       7.5,
+       4.8,
+       5.3,
+       6.8,
+       4.8,
+       6.1,
+       7.9,
+       5.8,
+       6.5,
+       7.4,
+       9.6
+      ],
+      "mean": 6.16,
+      "sd": 2.15
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       4.9,
+       5.0,
+       3.2,
+       4.8,
+       5.6,
+       4.1,
+       5.7,
+       5.9,
+       3.8,
+       5.0,
+       5.0,
+       3.2,
+       7.0
+      ],
+      "mean": 4.79,
+      "sd": 1.84
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       2.3,
+       0.9,
+       1.3,
+       2.9,
+       1.7,
+       1.8,
+       3.0,
+       1.3,
+       1.1,
+       2.2,
+       0.9,
+       1.3,
+       2.4
+      ],
+      "mean": 1.8,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.6,
+       2.8,
+       4.8,
+       4.4,
+       3.2,
+       4.6,
+       3.8,
+       2.4,
+       4.0,
+       3.6,
+       2.8,
+       4.8,
+       5.2
+      ],
+      "mean": 3.74,
+      "sd": 1.62
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       6.8,
+       8.5,
+       9.8,
+       7.1,
+       8.0,
+       8.6,
+       5.8,
+       7.3,
+       8.8,
+       6.8,
+       8.6,
+       9.8,
+       12.0
+      ],
+      "mean": 7.85,
+      "sd": 2.44
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       6.0,
+       6.3,
+       7.0,
+       5.4,
+       5.7,
+       6.5,
+       5.4,
+       6.1,
+       7.2,
+       5.9,
+       6.3,
+       8.6
+      ],
+      "mean": 6.16,
+      "sd": 2.15
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       4.9,
+       4.9,
+       3.8,
+       4.8,
+       5.3,
+       4.4,
+       5.3,
+       5.5,
+       4.2,
+       4.9,
+       4.9,
+       6.3
+      ],
+      "mean": 4.79,
+      "sd": 1.84
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       2.1,
+       1.3,
+       1.5,
+       2.4,
+       1.7,
+       1.8,
+       2.5,
+       1.5,
+       1.4,
+       2.1,
+       1.3,
+       2.2
+      ],
+      "mean": 1.8,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       3.7,
+       3.2,
+       4.4,
+       4.1,
+       3.4,
+       4.3,
+       3.8,
+       2.9,
+       3.9,
+       3.7,
+       3.2,
+       4.8
+      ],
+      "mean": 3.74,
+      "sd": 1.62
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       7.2,
+       8.2,
+       9.0,
+       7.4,
+       7.9,
+       8.3,
+       6.6,
+       7.5,
+       8.4,
+       7.2,
+       8.3,
+       10.8
+      ],
+      "mean": 7.85,
+      "sd": 2.44
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand F",
+   "tag": "TKF",
+   "category": "Coffee",
+   "metrics": {
+    "spend": {
+     "value": -2.2,
+     "z": -0.5
+    },
+    "spend_wow": {
+     "value": 0.4,
+     "z": null
+    },
+    "txns": {
+     "value": -3.9,
+     "z": -1.7
+    },
+    "ticket": {
+     "value": 1.8,
+     "z": 0.4
+    },
+    "foot": {
+     "value": -3.0,
+     "z": -1.1
+    },
+    "web": {
+     "value": 1.0,
+     "z": 0.1
+    }
+   },
+   "trend": [
+    -1.9,
+    -0.4,
+    -1.2,
+    -2.5,
+    -1.2,
+    -1.7,
+    -2.5,
+    -0.7,
+    -0.9,
+    -1.8,
+    -0.4,
+    -1.2,
+    -2.2
+   ],
+   "trendZ": -0.5,
+   "tail": 0.8,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -1.9,
+       -0.4,
+       -1.2,
+       -2.5,
+       -1.2,
+       -1.7,
+       -2.5,
+       -0.7,
+       -0.9,
+       -1.8,
+       -0.4,
+       -1.2,
+       -2.2
+      ],
+      "mean": -1.45,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.7,
+       -2.0,
+       -2.4,
+       -0.7,
+       -1.6,
+       -1.6,
+       -0.0,
+       -1.3,
+       -1.8,
+       -0.7,
+       -2.0,
+       -2.4,
+       -3.9
+      ],
+      "mean": -1.35,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.2,
+       -0.1,
+       1.5,
+       1.8,
+       0.7,
+       2.1,
+       1.9,
+       0.3,
+       1.4,
+       1.2,
+       -0.1,
+       1.6,
+       1.8
+      ],
+      "mean": 1.2,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -2.3,
+       -1.6,
+       -0.2,
+       -1.5,
+       -1.2,
+       -0.3,
+       -2.2,
+       -1.9,
+       -0.9,
+       -2.3,
+       -1.5,
+       -0.2,
+       -3.0
+      ],
+      "mean": -1.35,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.2,
+       2.0,
+       1.3,
+       0.4,
+       1.7,
+       0.6,
+       -0.4,
+       1.2,
+       0.7,
+       0.2,
+       2.0,
+       1.3,
+       1.0
+      ],
+      "mean": 0.85,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -1.7,
+       -0.8,
+       -1.3,
+       -2.1,
+       -1.3,
+       -1.6,
+       -2.1,
+       -1.0,
+       -1.1,
+       -1.7,
+       -0.8,
+       -2.0
+      ],
+      "mean": -1.45,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.9,
+       -1.7,
+       -2.0,
+       -1.0,
+       -1.5,
+       -1.5,
+       -0.6,
+       -1.3,
+       -1.6,
+       -0.9,
+       -1.8,
+       -3.1
+      ],
+      "mean": -1.35,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.2,
+       0.4,
+       1.4,
+       1.6,
+       0.9,
+       1.7,
+       1.6,
+       0.6,
+       1.3,
+       1.2,
+       0.4,
+       1.6
+      ],
+      "mean": 1.2,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -1.9,
+       -1.5,
+       -0.7,
+       -1.5,
+       -1.2,
+       -0.7,
+       -1.8,
+       -1.7,
+       -1.1,
+       -1.9,
+       -1.5,
+       -2.5
+      ],
+      "mean": -1.35,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.5,
+       1.5,
+       1.1,
+       0.6,
+       1.3,
+       0.7,
+       0.1,
+       1.1,
+       0.7,
+       0.5,
+       1.6,
+       1.0
+      ],
+      "mean": 0.85,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand G",
+   "tag": "TKG",
+   "category": "Specialty retail",
+   "metrics": {
+    "spend": {
+     "value": 1.9,
+     "z": -0.3
+    },
+    "spend_wow": {
+     "value": -0.6,
+     "z": null
+    },
+    "txns": {
+     "value": 0.4,
+     "z": -0.2
+    },
+    "ticket": {
+     "value": 1.5,
+     "z": 0.1
+    },
+    "foot": {
+     "value": 0.9,
+     "z": 0.0
+    },
+    "web": {
+     "value": -1.2,
+     "z": -0.4
+    }
+   },
+   "trend": [
+    2.5,
+    3.6,
+    1.8,
+    1.9,
+    2.8,
+    1.3,
+    1.9,
+    3.3,
+    2.0,
+    2.6,
+    3.5,
+    1.8,
+    1.9
+   ],
+   "trendZ": -0.3,
+   "tail": -0.9,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       2.5,
+       3.6,
+       1.8,
+       1.9,
+       2.8,
+       1.3,
+       1.9,
+       3.3,
+       2.0,
+       2.6,
+       3.5,
+       1.8,
+       1.9
+      ],
+      "mean": 2.35,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.2,
+       -0.6,
+       0.5,
+       1.1,
+       -0.1,
+       1.2,
+       1.8,
+       0.2,
+       1.1,
+       1.1,
+       -0.6,
+       0.5,
+       0.4
+      ],
+      "mean": 0.7,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.5,
+       0.5,
+       2.1,
+       1.1,
+       1.3,
+       2.7,
+       1.2,
+       0.9,
+       1.9,
+       0.5,
+       0.5,
+       2.1,
+       1.5
+      ],
+      "mean": 1.35,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.3,
+       1.5,
+       1.5,
+       0.5,
+       1.9,
+       1.3,
+       -0.1,
+       1.1,
+       0.7,
+       -0.3,
+       1.5,
+       1.4,
+       0.9
+      ],
+      "mean": 0.9,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.5,
+       0.6,
+       -0.9,
+       -0.3,
+       0.2,
+       -1.6,
+       -1.1,
+       -0.2,
+       -1.5,
+       -0.5,
+       0.6,
+       -0.9,
+       -1.2
+      ],
+      "mean": -0.6,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       2.5,
+       3.1,
+       2.0,
+       2.1,
+       2.6,
+       1.7,
+       2.1,
+       2.9,
+       2.2,
+       2.5,
+       3.1,
+       2.0
+      ],
+      "mean": 2.35,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.0,
+       -0.1,
+       0.6,
+       0.9,
+       0.2,
+       1.0,
+       1.4,
+       0.4,
+       0.9,
+       1.0,
+       -0.1,
+       0.5
+      ],
+      "mean": 0.7,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.8,
+       0.8,
+       1.8,
+       1.2,
+       1.3,
+       2.2,
+       1.3,
+       1.1,
+       1.7,
+       0.8,
+       0.9,
+       1.5
+      ],
+      "mean": 1.35,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.2,
+       1.3,
+       1.2,
+       0.6,
+       1.5,
+       1.1,
+       0.3,
+       1.0,
+       0.8,
+       0.2,
+       1.3,
+       0.9
+      ],
+      "mean": 0.9,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.6,
+       0.1,
+       -0.8,
+       -0.4,
+       -0.1,
+       -1.2,
+       -0.9,
+       -0.4,
+       -1.2,
+       -0.5,
+       0.1,
+       -1.0
+      ],
+      "mean": -0.6,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand H",
+   "tag": "TKH",
+   "category": "Grocery",
+   "metrics": {
+    "spend": {
+     "value": 12.1,
+     "z": 0.8
+    },
+    "spend_wow": {
+     "value": 2.0,
+     "z": null
+    },
+    "txns": {
+     "value": 9.0,
+     "z": 0.6
+    },
+    "ticket": {
+     "value": 2.8,
+     "z": 0.3
+    },
+    "foot": {
+     "value": 10.4,
+     "z": 0.9
+    },
+    "web": {
+     "value": 6.3,
+     "z": 0.4
+    }
+   },
+   "trend": [
+    11.8,
+    11.2,
+    8.8,
+    10.8,
+    9.9,
+    8.0,
+    10.8,
+    10.7,
+    9.3,
+    11.9,
+    11.4,
+    11.0,
+    12.1
+   ],
+   "trendZ": 0.8,
+   "tail": 1.5,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       11.8,
+       11.2,
+       8.8,
+       10.8,
+       9.9,
+       8.0,
+       10.8,
+       10.7,
+       9.3,
+       11.9,
+       11.4,
+       11.0,
+       12.1
+      ],
+      "mean": 10.14,
+      "sd": 2.45
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       7.3,
+       6.2,
+       8.3,
+       7.2,
+       6.9,
+       9.4,
+       8.1,
+       7.3,
+       9.1,
+       7.2,
+       7.2,
+       8.8,
+       9.0
+      ],
+      "mean": 7.75,
+      "sd": 2.08
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.0,
+       2.3,
+       2.7,
+       1.6,
+       3.1,
+       3.3,
+       1.7,
+       2.7,
+       2.5,
+       1.0,
+       2.5,
+       2.8,
+       2.8
+      ],
+      "mean": 2.35,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       7.5,
+       9.7,
+       7.9,
+       8.6,
+       10.3,
+       7.7,
+       7.7,
+       9.1,
+       6.8,
+       7.5,
+       9.9,
+       9.6,
+       10.4
+      ],
+      "mean": 8.38,
+      "sd": 2.25
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       6.6,
+       6.2,
+       5.2,
+       6.8,
+       5.7,
+       4.3,
+       6.0,
+       5.2,
+       4.4,
+       6.6,
+       6.2,
+       5.9,
+       6.3
+      ],
+      "mean": 5.6,
+      "sd": 1.76
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       11.2,
+       10.8,
+       9.3,
+       10.5,
+       10.0,
+       8.9,
+       10.5,
+       10.5,
+       9.6,
+       11.5,
+       11.6,
+       11.5
+      ],
+      "mean": 10.14,
+      "sd": 2.45
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       7.5,
+       6.8,
+       8.1,
+       7.4,
+       7.2,
+       8.7,
+       8.0,
+       7.5,
+       8.6,
+       7.9,
+       8.3,
+       8.6
+      ],
+      "mean": 7.75,
+      "sd": 2.08
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.5,
+       2.3,
+       2.6,
+       1.9,
+       2.8,
+       2.9,
+       2.0,
+       2.6,
+       2.5,
+       2.0,
+       2.7,
+       2.7
+      ],
+      "mean": 2.35,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       7.8,
+       9.2,
+       8.1,
+       8.5,
+       9.5,
+       8.0,
+       8.0,
+       8.8,
+       7.4,
+       8.7,
+       10.0,
+       9.8
+      ],
+      "mean": 8.38,
+      "sd": 2.25
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       6.2,
+       5.9,
+       5.3,
+       6.3,
+       5.7,
+       4.8,
+       5.8,
+       5.4,
+       4.9,
+       6.2,
+       6.2,
+       6.1
+      ],
+      "mean": 5.6,
+      "sd": 1.76
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand I",
+   "tag": "TKI",
+   "category": "Beauty",
+   "metrics": {
+    "spend": {
+     "value": 4.3,
+     "z": 1.7
+    },
+    "spend_wow": {
+     "value": 5.5,
+     "z": null
+    },
+    "txns": {
+     "value": 3.1,
+     "z": 1.0
+    },
+    "ticket": {
+     "value": 1.2,
+     "z": 0.3
+    },
+    "foot": {
+     "value": 2.0,
+     "z": 0.5
+    },
+    "web": {
+     "value": 7.7,
+     "z": 1.2
+    }
+   },
+   "trend": [
+    3.1,
+    1.5,
+    1.5,
+    2.4,
+    0.7,
+    1.0,
+    2.4,
+    1.2,
+    1.8,
+    3.1,
+    1.5,
+    1.5,
+    4.3
+   ],
+   "trendZ": 1.7,
+   "tail": 3.1,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.1,
+       1.5,
+       1.5,
+       2.4,
+       0.7,
+       1.0,
+       2.4,
+       1.2,
+       1.8,
+       3.1,
+       1.5,
+       1.5,
+       4.3
+      ],
+      "mean": 1.72,
+      "sd": 1.52
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.6,
+       1.3,
+       1.9,
+       0.5,
+       1.8,
+       2.6,
+       1.2,
+       2.1,
+       2.4,
+       0.6,
+       1.4,
+       1.8,
+       3.1
+      ],
+      "mean": 1.6,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.3,
+       1.3,
+       0.3,
+       0.4,
+       2.0,
+       0.8,
+       0.5,
+       1.6,
+       0.1,
+       -0.2,
+       1.3,
+       0.2,
+       1.2
+      ],
+      "mean": 0.75,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.5,
+       1.6,
+       0.6,
+       2.2,
+       2.0,
+       0.5,
+       1.7,
+       1.2,
+       -0.1,
+       1.5,
+       1.6,
+       0.7,
+       2.0
+      ],
+      "mean": 1.25,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       6.6,
+       5.0,
+       5.8,
+       6.9,
+       4.5,
+       4.9,
+       5.9,
+       4.0,
+       5.0,
+       6.6,
+       4.9,
+       5.8,
+       7.7
+      ],
+      "mean": 5.39,
+      "sd": 1.92
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       2.5,
+       1.6,
+       1.6,
+       2.1,
+       1.1,
+       1.3,
+       2.1,
+       1.4,
+       1.8,
+       2.5,
+       1.6,
+       3.5
+      ],
+      "mean": 1.72,
+      "sd": 1.52
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.0,
+       1.4,
+       1.8,
+       0.9,
+       1.7,
+       2.2,
+       1.4,
+       1.9,
+       2.1,
+       1.0,
+       1.5,
+       2.6
+      ],
+      "mean": 1.6,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.1,
+       1.1,
+       0.5,
+       0.5,
+       1.5,
+       0.8,
+       0.6,
+       1.3,
+       0.3,
+       0.2,
+       1.1,
+       1.1
+      ],
+      "mean": 0.75,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.4,
+       1.5,
+       0.9,
+       1.8,
+       1.7,
+       0.8,
+       1.5,
+       1.2,
+       0.5,
+       1.4,
+       1.4,
+       1.8
+      ],
+      "mean": 1.25,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       6.1,
+       5.1,
+       5.6,
+       6.3,
+       4.9,
+       5.1,
+       5.7,
+       4.5,
+       5.2,
+       6.1,
+       5.1,
+       7.0
+      ],
+      "mean": 5.39,
+      "sd": 1.92
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand J",
+   "tag": "TKJ",
+   "category": "Home improvement",
+   "metrics": {
+    "spend": {
+     "value": -0.8,
+     "z": -0.6
+    },
+    "spend_wow": {
+     "value": -1.1,
+     "z": null
+    },
+    "txns": {
+     "value": -2.0,
+     "z": -0.7
+    },
+    "ticket": {
+     "value": 1.2,
+     "z": 0.2
+    },
+    "foot": {
+     "value": -1.5,
+     "z": -0.4
+    },
+    "web": {
+     "value": -0.3,
+     "z": -0.1
+    }
+   },
+   "trend": [
+    0.9,
+    -0.5,
+    0.7,
+    0.2,
+    -1.2,
+    0.2,
+    0.2,
+    -0.7,
+    1.0,
+    0.9,
+    -0.4,
+    0.7,
+    -0.8
+   ],
+   "trendZ": -0.6,
+   "tail": -1.2,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.9,
+       -0.5,
+       0.7,
+       0.2,
+       -1.2,
+       0.2,
+       0.2,
+       -0.7,
+       1.0,
+       0.9,
+       -0.4,
+       0.7,
+       -0.8
+      ],
+      "mean": 0.1,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -1.9,
+       -0.5,
+       -1.5,
+       -1.9,
+       -0.1,
+       -0.7,
+       -1.2,
+       0.2,
+       -0.9,
+       -1.9,
+       -0.5,
+       -1.5,
+       -2.0
+      ],
+      "mean": -0.95,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.7,
+       1.1,
+       -0.1,
+       1.4,
+       1.9,
+       0.5,
+       1.5,
+       1.4,
+       -0.3,
+       0.8,
+       1.1,
+       -0.1,
+       1.2
+      ],
+      "mean": 0.9,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.3,
+       -1.4,
+       -1.0,
+       0.4,
+       -1.0,
+       -1.1,
+       -0.2,
+       -1.8,
+       -1.7,
+       -0.3,
+       -1.4,
+       -1.0,
+       -1.5
+      ],
+      "mean": -0.9,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.2,
+       -0.6,
+       1.0,
+       0.3,
+       -1.0,
+       0.3,
+       -0.4,
+       -1.4,
+       0.4,
+       0.1,
+       -0.6,
+       1.0,
+       -0.3
+      ],
+      "mean": -0.15,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.6,
+       -0.2,
+       0.5,
+       0.2,
+       -0.7,
+       0.2,
+       0.2,
+       -0.4,
+       0.6,
+       0.6,
+       -0.2,
+       -0.5
+      ],
+      "mean": 0.1,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -1.5,
+       -0.7,
+       -1.3,
+       -1.5,
+       -0.4,
+       -0.8,
+       -1.1,
+       -0.2,
+       -0.9,
+       -1.5,
+       -0.7,
+       -1.7
+      ],
+      "mean": -0.95,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.8,
+       1.0,
+       0.3,
+       1.2,
+       1.5,
+       0.6,
+       1.3,
+       1.2,
+       0.2,
+       0.8,
+       1.0,
+       1.1
+      ],
+      "mean": 0.9,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.5,
+       -1.2,
+       -1.0,
+       -0.1,
+       -1.0,
+       -1.0,
+       -0.5,
+       -1.4,
+       -1.4,
+       -0.5,
+       -1.2,
+       -1.3
+      ],
+      "mean": -0.9,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.0,
+       -0.4,
+       0.5,
+       0.1,
+       -0.6,
+       0.1,
+       -0.3,
+       -0.9,
+       0.2,
+       0.0,
+       -0.4,
+       -0.3
+      ],
+      "mean": -0.15,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand K",
+   "tag": "Private",
+   "category": "Sporting goods",
+   "metrics": {
+    "spend": {
+     "value": 18.5,
+     "z": 0.2
+    },
+    "spend_wow": {
+     "value": 0.9,
+     "z": null
+    },
+    "txns": {
+     "value": 16.1,
+     "z": 0.1
+    },
+    "ticket": {
+     "value": 2.1,
+     "z": 0.3
+    },
+    "foot": {
+     "value": null,
+     "z": null
+    },
+    "web": {
+     "value": 4.4,
+     "z": -0.3
+    }
+   },
+   "trend": [
+    17.8,
+    17.7,
+    19.9,
+    16.3,
+    16.1,
+    18.9,
+    16.3,
+    17.2,
+    20.5,
+    17.7,
+    18.0,
+    19.0,
+    18.5
+   ],
+   "trendZ": 0.2,
+   "tail": null,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       17.8,
+       17.7,
+       19.9,
+       16.3,
+       16.1,
+       18.9,
+       16.3,
+       17.2,
+       20.5,
+       17.7,
+       18.0,
+       19.0,
+       18.5
+      ],
+      "mean": 17.86,
+      "sd": 3.22
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       15.5,
+       16.5,
+       13.4,
+       15.4,
+       17.4,
+       14.9,
+       16.8,
+       18.0,
+       14.4,
+       15.6,
+       16.3,
+       15.2,
+       16.1
+      ],
+      "mean": 15.81,
+      "sd": 2.93
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       2.1,
+       1.0,
+       0.9,
+       2.7,
+       1.8,
+       1.5,
+       2.8,
+       1.3,
+       0.8,
+       2.1,
+       1.3,
+       1.7,
+       2.1
+      ],
+      "mean": 1.65,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       4.3,
+       5.0,
+       6.2,
+       4.5,
+       4.7,
+       5.5,
+       3.7,
+       4.3,
+       5.6,
+       4.3,
+       4.8,
+       5.0,
+       4.4
+      ],
+      "mean": 4.86,
+      "sd": 1.53
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       17.8,
+       17.8,
+       19.1,
+       16.9,
+       16.8,
+       18.5,
+       16.9,
+       17.5,
+       19.5,
+       18.0,
+       18.3,
+       18.3
+      ],
+      "mean": 17.86,
+      "sd": 3.22
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       15.6,
+       16.2,
+       14.4,
+       15.6,
+       16.7,
+       15.2,
+       16.4,
+       17.1,
+       15.0,
+       15.8,
+       16.1,
+       16.0
+      ],
+      "mean": 15.81,
+      "sd": 2.93
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.9,
+       1.3,
+       1.2,
+       2.3,
+       1.7,
+       1.6,
+       2.3,
+       1.5,
+       1.1,
+       2.0,
+       1.8,
+       2.0
+      ],
+      "mean": 1.65,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       4.5,
+       5.0,
+       5.7,
+       4.6,
+       4.7,
+       5.2,
+       4.2,
+       4.5,
+       5.3,
+       4.5,
+       4.6,
+       4.5
+      ],
+      "mean": 4.86,
+      "sd": 1.53
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand L",
+   "tag": "Private",
+   "category": "Pet",
+   "metrics": {
+    "spend": {
+     "value": -1.4,
+     "z": -1.1
+    },
+    "spend_wow": {
+     "value": -2.8,
+     "z": null
+    },
+    "txns": {
+     "value": -2.9,
+     "z": -1.2
+    },
+    "ticket": {
+     "value": 1.5,
+     "z": 0.3
+    },
+    "foot": {
+     "value": -2.2,
+     "z": -0.9
+    },
+    "web": {
+     "value": -0.5,
+     "z": -0.2
+    }
+   },
+   "trend": [
+    -0.2,
+    1.1,
+    0.8,
+    -0.9,
+    0.3,
+    0.3,
+    -0.9,
+    0.8,
+    1.0,
+    -0.2,
+    1.1,
+    0.7,
+    -1.4
+   ],
+   "trendZ": -1.1,
+   "tail": null,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.2,
+       1.1,
+       0.8,
+       -0.9,
+       0.3,
+       0.3,
+       -0.9,
+       0.8,
+       1.0,
+       -0.2,
+       1.1,
+       0.7,
+       -1.4
+      ],
+      "mean": 0.25,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.5,
+       -1.5,
+       -2.3,
+       -0.6,
+       -1.1,
+       -1.6,
+       0.1,
+       -0.8,
+       -1.8,
+       -0.5,
+       -1.5,
+       -2.3,
+       -2.9
+      ],
+      "mean": -1.1,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.3,
+       -0.2,
+       1.1,
+       1.9,
+       0.6,
+       1.7,
+       2.0,
+       0.2,
+       1.0,
+       1.2,
+       -0.2,
+       1.2,
+       1.5
+      ],
+      "mean": 1.05,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -1.6,
+       -1.3,
+       0.3,
+       -0.8,
+       -0.9,
+       0.2,
+       -1.5,
+       -1.7,
+       -0.4,
+       -1.6,
+       -1.3,
+       0.3,
+       -2.2
+      ],
+      "mean": -0.85,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -1.0,
+       0.8,
+       0.5,
+       -0.8,
+       0.4,
+       -0.2,
+       -1.5,
+       0.0,
+       -0.1,
+       -0.9,
+       0.8,
+       0.5,
+       -0.5
+      ],
+      "mean": -0.2,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.0,
+       0.7,
+       0.6,
+       -0.4,
+       0.3,
+       0.3,
+       -0.4,
+       0.6,
+       0.7,
+       -0.0,
+       0.8,
+       -0.9
+      ],
+      "mean": 0.25,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.7,
+       -1.3,
+       -1.8,
+       -0.8,
+       -1.1,
+       -1.4,
+       -0.4,
+       -0.9,
+       -1.5,
+       -0.7,
+       -1.4,
+       -2.4
+      ],
+      "mean": -1.1,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.2,
+       0.3,
+       1.1,
+       1.5,
+       0.8,
+       1.5,
+       1.6,
+       0.5,
+       1.0,
+       1.2,
+       0.3,
+       1.4
+      ],
+      "mean": 1.05,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -1.3,
+       -1.1,
+       -0.1,
+       -0.8,
+       -0.9,
+       -0.2,
+       -1.2,
+       -1.4,
+       -0.6,
+       -1.3,
+       -1.1,
+       -1.8
+      ],
+      "mean": -0.85,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.7,
+       0.4,
+       0.2,
+       -0.5,
+       0.2,
+       -0.2,
+       -1.0,
+       -0.1,
+       -0.2,
+       -0.6,
+       0.4,
+       -0.4
+      ],
+      "mean": -0.2,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand M",
+   "tag": "TKM",
+   "category": "Electronics",
+   "metrics": {
+    "spend": {
+     "value": 7.9,
+     "z": 1.9
+    },
+    "spend_wow": {
+     "value": 11.4,
+     "z": null
+    },
+    "txns": {
+     "value": 6.2,
+     "z": 1.6
+    },
+    "ticket": {
+     "value": 1.6,
+     "z": 0.4
+    },
+    "foot": {
+     "value": 8.8,
+     "z": 1.8
+    },
+    "web": {
+     "value": 15.1,
+     "z": 2.1
+    }
+   },
+   "trend": [
+    4.2,
+    5.8,
+    3.7,
+    3.3,
+    4.8,
+    3.1,
+    3.3,
+    5.5,
+    4.1,
+    4.2,
+    5.8,
+    3.7,
+    7.9
+   ],
+   "trendZ": 1.9,
+   "tail": 4.6,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       4.2,
+       5.8,
+       3.7,
+       3.3,
+       4.8,
+       3.1,
+       3.3,
+       5.5,
+       4.1,
+       4.2,
+       5.8,
+       3.7,
+       7.9
+      ],
+      "mean": 4.2,
+      "sd": 1.95
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       4.1,
+       2.1,
+       2.9,
+       4.0,
+       2.6,
+       3.7,
+       4.9,
+       2.9,
+       3.5,
+       4.1,
+       2.0,
+       2.9,
+       6.2
+      ],
+      "mean": 3.41,
+      "sd": 1.74
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.4,
+       -0.1,
+       1.7,
+       1.0,
+       0.7,
+       2.3,
+       1.1,
+       0.3,
+       1.6,
+       0.3,
+       -0.0,
+       1.7,
+       1.6
+      ],
+      "mean": 1.0,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.5,
+       5.6,
+       6.2,
+       4.5,
+       6.2,
+       6.0,
+       3.7,
+       5.1,
+       5.1,
+       3.5,
+       5.7,
+       6.1,
+       8.8
+      ],
+      "mean": 5.1,
+      "sd": 2.06
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       8.9,
+       11.6,
+       8.9,
+       9.2,
+       10.9,
+       7.6,
+       7.8,
+       10.1,
+       7.7,
+       9.0,
+       11.5,
+       8.9,
+       15.1
+      ],
+      "mean": 9.19,
+      "sd": 2.81
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       4.2,
+       5.2,
+       3.9,
+       3.7,
+       4.6,
+       3.5,
+       3.7,
+       5.0,
+       4.1,
+       4.2,
+       5.2,
+       6.8
+      ],
+      "mean": 4.2,
+      "sd": 1.95
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       3.8,
+       2.6,
+       3.1,
+       3.8,
+       2.9,
+       3.6,
+       4.3,
+       3.1,
+       3.5,
+       3.8,
+       2.6,
+       5.4
+      ],
+      "mean": 3.41,
+      "sd": 1.74
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.6,
+       0.4,
+       1.4,
+       1.0,
+       0.8,
+       1.8,
+       1.0,
+       0.6,
+       1.3,
+       0.6,
+       0.4,
+       1.4
+      ],
+      "mean": 1.0,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       4.1,
+       5.4,
+       5.7,
+       4.7,
+       5.8,
+       5.6,
+       4.2,
+       5.1,
+       5.1,
+       4.1,
+       5.5,
+       7.7
+      ],
+      "mean": 5.1,
+      "sd": 2.06
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       9.0,
+       10.6,
+       9.0,
+       9.2,
+       10.2,
+       8.2,
+       8.4,
+       9.7,
+       8.3,
+       9.0,
+       10.6,
+       13.3
+      ],
+      "mean": 9.19,
+      "sd": 2.81
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand N",
+   "tag": "TKN",
+   "category": "Discount",
+   "metrics": {
+    "spend": {
+     "value": 6.0,
+     "z": 0.1
+    },
+    "spend_wow": {
+     "value": 0.2,
+     "z": null
+    },
+    "txns": {
+     "value": 5.4,
+     "z": 0.2
+    },
+    "ticket": {
+     "value": 0.6,
+     "z": 0.0
+    },
+    "foot": {
+     "value": 3.8,
+     "z": -0.2
+    },
+    "web": {
+     "value": 2.2,
+     "z": 0.0
+    }
+   },
+   "trend": [
+    6.8,
+    6.8,
+    4.9,
+    6.0,
+    5.9,
+    4.3,
+    6.0,
+    6.5,
+    5.2,
+    6.8,
+    6.8,
+    4.9,
+    6.0
+   ],
+   "trendZ": 0.1,
+   "tail": 0.4,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       6.8,
+       6.8,
+       4.9,
+       6.0,
+       5.9,
+       4.3,
+       6.0,
+       6.5,
+       5.2,
+       6.8,
+       6.8,
+       4.9,
+       6.0
+      ],
+      "mean": 5.83,
+      "sd": 1.72
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       5.0,
+       3.7,
+       5.4,
+       4.9,
+       4.2,
+       6.2,
+       5.6,
+       4.6,
+       6.0,
+       4.9,
+       3.7,
+       5.4,
+       5.4
+      ],
+      "mean": 5.07,
+      "sd": 1.65
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.7,
+       0.4,
+       1.2,
+       -0.1,
+       1.1,
+       1.7,
+       0.0,
+       0.7,
+       1.0,
+       -0.7,
+       0.4,
+       1.1,
+       0.6
+      ],
+      "mean": 0.6,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.3,
+       5.0,
+       4.0,
+       4.0,
+       5.4,
+       3.9,
+       3.4,
+       4.6,
+       3.3,
+       3.3,
+       5.0,
+       4.0,
+       3.8
+      ],
+      "mean": 4.1,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       2.9,
+       2.9,
+       1.8,
+       3.1,
+       2.6,
+       1.0,
+       2.3,
+       2.1,
+       1.1,
+       2.9,
+       2.9,
+       1.8,
+       2.2
+      ],
+      "mean": 2.2,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       6.4,
+       6.4,
+       5.3,
+       5.9,
+       5.9,
+       4.9,
+       6.0,
+       6.2,
+       5.4,
+       6.4,
+       6.4,
+       5.9
+      ],
+      "mean": 5.83,
+      "sd": 1.72
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       5.0,
+       4.3,
+       5.3,
+       5.0,
+       4.6,
+       5.8,
+       5.4,
+       4.8,
+       5.6,
+       5.0,
+       4.3,
+       5.3
+      ],
+      "mean": 5.07,
+      "sd": 1.65
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.2,
+       0.5,
+       0.9,
+       0.2,
+       0.9,
+       1.3,
+       0.3,
+       0.7,
+       0.8,
+       -0.2,
+       0.5,
+       0.6
+      ],
+      "mean": 0.6,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       3.6,
+       4.6,
+       4.1,
+       4.0,
+       4.9,
+       4.0,
+       3.7,
+       4.4,
+       3.6,
+       3.6,
+       4.6,
+       3.9
+      ],
+      "mean": 4.1,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       2.6,
+       2.6,
+       1.9,
+       2.7,
+       2.4,
+       1.5,
+       2.3,
+       2.1,
+       1.6,
+       2.6,
+       2.6,
+       2.2
+      ],
+      "mean": 2.2,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand O",
+   "tag": "TKO",
+   "category": "Department store",
+   "metrics": {
+    "spend": {
+     "value": -0.6,
+     "z": -1.5
+    },
+    "spend_wow": {
+     "value": -3.9,
+     "z": null
+    },
+    "txns": {
+     "value": -1.0,
+     "z": -0.8
+    },
+    "ticket": {
+     "value": 0.4,
+     "z": -0.1
+    },
+    "foot": {
+     "value": -2.5,
+     "z": -1.3
+    },
+    "web": {
+     "value": -1.9,
+     "z": -0.6
+    }
+   },
+   "trend": [
+    3.0,
+    1.7,
+    1.2,
+    2.3,
+    0.9,
+    0.7,
+    2.3,
+    1.4,
+    1.5,
+    3.0,
+    1.6,
+    1.2,
+    -0.6
+   ],
+   "trendZ": -1.5,
+   "tail": -2.0,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.0,
+       1.7,
+       1.2,
+       2.3,
+       0.9,
+       0.7,
+       2.3,
+       1.4,
+       1.5,
+       3.0,
+       1.6,
+       1.2,
+       -0.6
+      ],
+      "mean": 1.65,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.7,
+       -0.3,
+       0.6,
+       -0.8,
+       0.1,
+       1.3,
+       -0.1,
+       0.5,
+       1.1,
+       -0.7,
+       -0.3,
+       0.6,
+       -1.0
+      ],
+      "mean": 0.2,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.6,
+       1.0,
+       0.3,
+       -0.0,
+       1.8,
+       0.9,
+       0.1,
+       1.4,
+       0.1,
+       -0.6,
+       1.0,
+       0.3,
+       0.4
+      ],
+      "mean": 0.55,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       -0.5,
+       0.0,
+       -1.2,
+       0.2,
+       0.4,
+       -1.3,
+       -0.4,
+       -0.4,
+       -1.9,
+       -0.5,
+       -0.0,
+       -1.2,
+       -2.5
+      ],
+      "mean": -0.55,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.0,
+       -1.1,
+       -0.9,
+       0.2,
+       -1.5,
+       -1.6,
+       -0.5,
+       -1.9,
+       -1.5,
+       0.0,
+       -1.2,
+       -0.9,
+       -1.9
+      ],
+      "mean": -1.0,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       2.5,
+       1.7,
+       1.4,
+       2.0,
+       1.2,
+       1.1,
+       2.1,
+       1.5,
+       1.5,
+       2.5,
+       1.6,
+       0.1
+      ],
+      "mean": 1.65,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.3,
+       -0.1,
+       0.4,
+       -0.4,
+       0.2,
+       0.9,
+       0.0,
+       0.4,
+       0.8,
+       -0.4,
+       -0.1,
+       -0.6
+      ],
+      "mean": 0.2,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.2,
+       0.8,
+       0.4,
+       0.2,
+       1.3,
+       0.7,
+       0.3,
+       1.0,
+       0.3,
+       -0.1,
+       0.8,
+       0.4
+      ],
+      "mean": 0.55,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.5,
+       -0.2,
+       -0.9,
+       -0.1,
+       0.0,
+       -1.0,
+       -0.4,
+       -0.5,
+       -1.4,
+       -0.5,
+       -0.2,
+       -1.9
+      ],
+      "mean": -0.55,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       -0.4,
+       -1.1,
+       -1.0,
+       -0.3,
+       -1.3,
+       -1.4,
+       -0.7,
+       -1.6,
+       -1.3,
+       -0.4,
+       -1.1,
+       -1.6
+      ],
+      "mean": -1.0,
+      "sd": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "Brand P",
+   "tag": "Private",
+   "category": "Travel",
+   "metrics": {
+    "spend": {
+     "value": 3.2,
+     "z": 0.9
+    },
+    "spend_wow": {
+     "value": 4.0,
+     "z": null
+    },
+    "txns": {
+     "value": 2.0,
+     "z": 0.5
+    },
+    "ticket": {
+     "value": 1.2,
+     "z": 0.2
+    },
+    "foot": {
+     "value": 1.1,
+     "z": 0.3
+    },
+    "web": {
+     "value": 3.5,
+     "z": 0.4
+    }
+   },
+   "trend": [
+    2.9,
+    1.3,
+    2.2,
+    2.2,
+    0.5,
+    1.8,
+    2.2,
+    1.0,
+    2.5,
+    2.8,
+    1.3,
+    2.3,
+    3.2
+   ],
+   "trendZ": 0.9,
+   "tail": null,
+   "history": {
+    "weekly": {
+     "spend": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       2.9,
+       1.3,
+       2.2,
+       2.2,
+       0.5,
+       1.8,
+       2.2,
+       1.0,
+       2.5,
+       2.8,
+       1.3,
+       2.3,
+       3.2
+      ],
+      "mean": 1.85,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.2,
+       1.5,
+       1.0,
+       0.1,
+       2.0,
+       1.7,
+       0.9,
+       2.3,
+       1.5,
+       0.2,
+       1.5,
+       0.9,
+       2.0
+      ],
+      "mean": 1.25,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       0.5,
+       1.3,
+       -0.0,
+       1.1,
+       2.0,
+       0.5,
+       1.2,
+       1.6,
+       -0.2,
+       0.5,
+       1.2,
+       -0.1,
+       1.2
+      ],
+      "mean": 0.9,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       1.2,
+       0.4,
+       0.3,
+       2.0,
+       0.8,
+       0.2,
+       1.4,
+       -0.0,
+       -0.4,
+       1.2,
+       0.3,
+       0.4,
+       1.1
+      ],
+      "mean": 0.65,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Aug 23",
+       "Aug 30",
+       "Sep 6",
+       "Sep 13",
+       "Sep 20",
+       "Sep 27",
+       "Oct 4",
+       "Oct 11",
+       "Oct 18",
+       "Oct 25",
+       "Nov 1",
+       "Nov 8",
+       "Nov 15"
+      ],
+      "values": [
+       3.5,
+       2.4,
+       3.8,
+       3.6,
+       2.0,
+       3.1,
+       2.9,
+       1.6,
+       3.2,
+       3.4,
+       2.4,
+       3.9,
+       3.5
+      ],
+      "mean": 2.9,
+      "sd": 1.5
+     }
+    },
+    "monthly": {
+     "spend": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       2.5,
+       1.5,
+       2.1,
+       2.1,
+       1.1,
+       1.8,
+       2.1,
+       1.4,
+       2.3,
+       2.4,
+       1.5,
+       2.8
+      ],
+      "mean": 1.85,
+      "sd": 1.5
+     },
+     "txns": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.6,
+       1.4,
+       1.1,
+       0.6,
+       1.7,
+       1.5,
+       1.0,
+       1.9,
+       1.4,
+       0.6,
+       1.4,
+       1.8
+      ],
+      "mean": 1.25,
+      "sd": 1.5
+     },
+     "ticket": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       0.7,
+       1.1,
+       0.3,
+       1.0,
+       1.6,
+       0.7,
+       1.1,
+       1.3,
+       0.2,
+       0.7,
+       1.1,
+       1.1
+      ],
+      "mean": 0.9,
+      "sd": 1.5
+     },
+     "foot": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       1.0,
+       0.5,
+       0.5,
+       1.4,
+       0.7,
+       0.4,
+       1.1,
+       0.2,
+       0.0,
+       1.0,
+       0.5,
+       1.0
+      ],
+      "mean": 0.65,
+      "sd": 1.5
+     },
+     "web": {
+      "labels": [
+       "Dec '25",
+       "Jan '26",
+       "Feb '26",
+       "Mar '26",
+       "Apr '26",
+       "May '26",
+       "Jun '26",
+       "Jul '26",
+       "Aug '26",
+       "Sep '26",
+       "Oct '26",
+       "Nov '26 MTD"
+      ],
+      "values": [
+       3.2,
+       2.6,
+       3.5,
+       3.3,
+       2.4,
+       3.0,
+       2.9,
+       2.1,
+       3.1,
+       3.2,
+       2.6,
+       3.3
+      ],
+      "mean": 2.9,
+      "sd": 1.5
+     }
+    }
+   }
+  }
+ ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('watchlist-data').textContent);
+  var PALETTES = {
+    greenred:   { upFill:'#D3E7CC', upFillText:'#0E3600', upText:'#165000', upDot:'#248600', upMid:'#A7CF99',
+                  dnFill:'#FAD4D4', dnFillText:'#5C0B0B', dnText:'#B42318', dnDot:'#D92D20', dnMid:'#F1A39C' },
+    blueorange: { upFill:'#CCD9FC', upFillText:'#001A60', upText:'#00268F', upDot:'#0040EF', upMid:'#99B3F9',
+                  dnFill:'#FFC6A8', dnFillText:'#331707', dnText:'#994416', dnDot:'#FF7125', dnMid:'#FFAA7C' }
+  };
+  var P = PALETTES[D.meta.palette] || PALETTES.greenred;
+  // v1.11: every row starts closed.
+  var state = { thr: D.meta.defaultThreshold || 2, open: null, gran: 'weekly', brand: -1, more: false, methods: false };
+  // v1.11 light tints for the edging band, per palette.
+  var LIGHT = D.meta.palette === 'blueorange' ? { up: '#EEF2FE', dn: '#FFF4EE' } : { up: '#EEF6EA', dn: '#FDF0F1' };
+  // What σ is measured against. Default keeps v1 wording; a list whose σ is measured vs a basket sets e.g. "vs normal".
+  var RL = D.meta.rangeLabel || 'vs own range';
+  // What the headline value covers. Default keeps v1 wording.
+  var PL = D.meta.periodLabel || 'This week';
+  // History values may be points (a gap to a basket) rather than %.
+  var fmtU = function (v, unit) { return v == null ? '—' : unit === 'pts' ? sign(v) + Math.abs(v).toFixed(1) + ' pts' : pct(v); };
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var sign = function (v) { return v > 0 ? '+' : v < 0 ? '−' : '±'; };
+  var pct = function (v) { return v == null ? '—' : sign(v) + Math.abs(v).toFixed(1) + '%'; };
+  var sig = function (z) { return sign(z) + Math.abs(z).toFixed(1) + 'σ'; };
+  var gpos = function (z) { return (Math.max(-3, Math.min(3, z)) + 3) / 6 * 100; };
+  // 1 to 6 metric columns. The table, column bands and spans all follow the count.
+  var cols = (D.columns.metrics || []).slice(0, 6);
+  var NC = 2 + cols.length + 3;   // v1.11: status, name + metrics + read, trend, tail
+  var GROUPS = (function () {
+    var g = D.columns.groups || [];
+    var sum = g.reduce(function (a, x) { return a + (x.span || 0); }, 0);
+    if (g.length && sum === cols.length + 2) return g;
+    if (g.length && sum === cols.length) return g.concat([{ label: 'Context', span: 2 }]);
+    return [{ label: '', span: cols.length + 2 }];
+  })();
+
+  function tone(z, thr) {
+    if (z == null) return 'color:#545454';
+    if (Math.abs(z) >= thr) return z > 0 ? 'background:' + P.upFill + ';color:' + P.upFillText + ';font-weight:700' : 'background:' + P.dnFill + ';color:' + P.dnFillText + ';font-weight:700';
+    return 'color:#151515';
+  }
+  function tailText(t) {
+    if (t == null) return '—';
+    var f = D.columns.tail.format;
+    return f === 'pct' ? pct(t) : f === 'share' ? Math.round(t * 100) + '%' : esc(t);
+  }
+
+  function computeRows(thr) {
+    var watch = Math.round((thr - (D.meta.watchGap != null ? D.meta.watchGap : 0.5)) * 10) / 10;
+    return D.rows.map(function (r, i) {
+      var top = null;
+      cols.forEach(function (c) {
+        var m = r.metrics[c.key];
+        if (!c.flag || !m || m.value == null || m.z == null) return;
+        if (!top || Math.abs(m.z) > Math.abs(top.z)) top = { z: m.z, label: c.label };
+      });
+      var status = !top ? 'nohistory' : Math.abs(top.z) >= thr ? 'flag' : Math.abs(top.z) >= watch ? 'watch' : 'steady';
+      return { r: r, i: i, top: top, status: status, maxAbs: top ? Math.abs(top.z) : -1 };
+    }).sort(function (a, b) {
+      var rank = { flag: 0, watch: 1, steady: 2, nohistory: 3 };
+      return rank[a.status] - rank[b.status] || b.maxAbs - a.maxAbs;
+    });
+  }
+
+  function sparkSVG(row, thr) {
+    var vals = row.r.trend || [];
+    if (vals.length < 2) return '<span style="color:#545454">—</span>';
+    var lo = Math.min.apply(null, [0].concat(vals)), hi = Math.max.apply(null, [0].concat(vals));
+    var span = hi - lo || 1, step = 96 / (vals.length - 1);
+    var y = function (v) { return 26 - (v - lo) / span * 22; };
+    var end = vals[vals.length - 1];
+    var tz = row.r.trendZ != null ? row.r.trendZ : (row.top ? row.top.z : 0);
+    var color = Math.abs(tz) >= thr ? (end < 0 ? P.dnDot : P.upDot) : '#323232';
+    var pts = vals.map(function (v, k) { return (2 + k * step).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+    return '<svg width="104" height="30" viewBox="0 0 104 30" role="img" aria-label="' + esc(row.r.name + ' ' + D.columns.trend.name + ', last ' + vals.length + ' weeks, ending ' + pct(end)) + '">' +
+      '<line x1="0" y1="' + y(0).toFixed(1) + '" x2="104" y2="' + y(0).toFixed(1) + '" stroke="#CACACA" stroke-width="1" stroke-dasharray="2 3"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="98" cy="' + y(end).toFixed(1) + '" r="3" fill="' + color + '"/></svg>';
+  }
+
+  // v1.11 status pill: Flag ↓/↑ (filled), Edging ↓/↑ (outlined), Normal (plain); the metric that set it underneath.
+  function statusCell(row) {
+    if (!row.top) return '<div class="status"><span class="pill" style="color:#545454;border-color:transparent"><i style="border-color:#B3B3B3"></i>No history</span></div>';
+    var up = row.top.z > 0, s = row.status, arrow = up ? ' ↑' : ' ↓';
+    var bg = '#FFFFFF', bd = 'transparent', fg = '#7D7D7D', dotFill = '#FFFFFF', dotRing = '#B3B3B3', word = 'Normal';
+    if (s === 'flag') { word = 'Flag' + arrow; bg = up ? P.upFill : P.dnFill; bd = bg; fg = up ? P.upFillText : P.dnFillText; dotFill = dotRing = up ? P.upDot : P.dnDot; }
+    else if (s === 'watch') { word = 'Edging' + arrow; bd = up ? P.upMid : P.dnMid; fg = up ? P.upText : P.dnText; dotRing = up ? P.upDot : P.dnDot; }
+    return '<div class="status"><span class="pill" style="background:' + bg + ';border-color:' + bd + ';color:' + fg + '"><i style="background:' + dotFill + ';border-color:' + dotRing + '"></i>' + word + '</span>' +
+      (s === 'flag' || s === 'watch' ? '<span class="drv" style="color:' + fg + '">' + esc(row.top.label) + '</span>' : '') + '</div>';
+  }
+
+  // v1.11 metric cell: the value with its σ underneath, shaded past the flag line (filled) or the edging line (tint).
+  function metricCell(r, c, thr, watch) {
+    var mm = r.metrics[c.key] || {};
+    if (!c.flag) return '<td><div class="mc" title="Context, not flagged"><span class="v">' + pct(mm.value) + '</span></div></td>';
+    if (mm.value == null) return '<td><div class="mc" title="No coverage"><span class="v" style="color:#7D7D7D">—</span><span class="z">No coverage</span></div></td>';
+    var z = mm.z, a = z == null ? 0 : Math.abs(z), up = z > 0;
+    var bg = 'transparent', fg = '#151515', zc = '#7D7D7D';
+    if (z != null && a >= thr) { bg = up ? P.upFill : P.dnFill; fg = up ? P.upFillText : P.dnFillText; zc = up ? P.upText : P.dnText; }
+    else if (z != null && a >= watch) { bg = up ? LIGHT.up : LIGHT.dn; fg = zc = up ? P.upText : P.dnText; }
+    return '<td><div class="mc" style="background:' + bg + '" title="' + esc(z == null ? 'No history' : sig(z) + ' ' + RL) + '"><span class="v" style="color:' + fg + '">' + pct(mm.value) + '</span>' +
+      '<span class="z" style="color:' + zc + '">' + (z == null ? '—' : sig(z)) + '</span></div></td>';
+  }
+
+  // v1.11 trend cell: sparkline, its latest value, and its change across the series.
+  function trendCell(x, thr) {
+    var v = x.r.trend || [];
+    // The text needs a latest value and an earlier one; a series with no latest value (coverage stopped) or
+    // only one value shows the sparkline alone, never a change worked out against a missing week.
+    var end = v.length ? v[v.length - 1] : null, i0 = 0;
+    while (i0 < v.length && v[i0] == null) i0++;
+    if (end == null || i0 >= v.length - 1) return '<td class="l">' + sparkSVG(x, thr) + '</td>';
+    var tc = D.columns.trend, unit = tc.unit || (/gap/i.test((tc.name || '') + ' ' + (tc.header || '')) ? 'pts' : '%');
+    var d = end - v[i0], step = tc.step || 'wks';
+    return '<td class="l"><div class="tr">' + sparkSVG(x, thr) + '<div class="trv"><span class="a">' + fmtU(end, unit) + '</span>' +
+      '<span class="b">' + sign(d) + Math.abs(d).toFixed(1) + ' pts' + ' in ' + (v.length - i0) + ' ' + esc(step) + '</span></div></div></td>';
+  }
+
+  // v1.11 tail cell: the value, and the control it names (from the row's Why it's flagged data) when there is one.
+  function controlName(r) {
+    if (r.control) return r.control;
+    var H = (r.history || {}).weekly || {};
+    for (var k = 0; k < cols.length; k++) { var h = H[cols[k].key]; if (h && h.why && h.why.controlName) return h.why.controlName; }
+    return '';
+  }
+  function tailCell(r) {
+    var cn = controlName(r);
+    return '<td><div class="tl"><span class="a">' + tailText(r.tail) + '</span>' + (cn ? '<span class="b">' + esc(cn) + '</span>' : '') + '</div></td>';
+  }
+
+  // v1.4 year overlay: levels for this year and the two before it, on the same months.
+  var YC = ['#151515', '#9A9A9A', '#6F7BD9'];
+  function fmtL(v, f) {
+    if (v == null) return '—';
+    if (f === 'price') return '$' + v.toFixed(2);
+    var a = Math.abs(v), s = a >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : a >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0);
+    return (f === 'money' ? '$' : '') + s;
+  }
+  function yearsCard(row, c, h) {
+    var n = h.labels.length, L = h.lines, i = n - 1;
+    var all = [].concat.apply([], L.map(function (l) { return l.values; })).filter(function (v) { return v != null; });
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.08 || 1;
+    lo -= pad; hi += pad;
+    var CW = 1000, CH = 190, slot = CW / n;
+    var X = function (j) { return (j + 0.5) * slot; }, Y = function (v) { return 6 + (hi - v) / (hi - lo) * (CH - 12); };
+    var svg = '';
+    [0.25, 0.5, 0.75].forEach(function (q) { var y = 6 + q * (CH - 12); svg += '<line x1="0" x2="' + CW + '" y1="' + y + '" y2="' + y + '" stroke="#EDEDED" vector-effect="non-scaling-stroke"/>'; });
+    for (var k = L.length - 1; k >= 0; k--) {
+      var d = '', pen = false;
+      L[k].values.forEach(function (v, j) { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(j).toFixed(1) + ' ' + Y(v).toFixed(1) + ' '; pen = true; });
+      svg += '<path d="' + d + '" fill="none" stroke="' + YC[k] + '" stroke-width="' + (k === 0 ? 2.6 : 2) + '"' + (k === 2 ? ' stroke-dasharray="6 4"' : '') + ' vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+      // dots as zero-length round-capped lines, so they stay round in a stretched chart
+      if (k < 2) L[k].values.forEach(function (v, j) { if (v != null) svg += '<line x1="' + X(j) + '" x2="' + X(j) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + YC[k] + '" stroke-width="' + (k === 0 ? (j === n - 1 ? 9 : 6) : 5) + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; });
+    }
+    (h.markers || []).forEach(function (m) {
+      var v = L[m.line] && L[m.line].values[m.i];
+      if (v != null) svg += '<line x1="' + X(m.i) + '" x2="' + X(m.i) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#151515" stroke-width="16" stroke-linecap="round" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>' +
+        '<line x1="' + X(m.i) + '" x2="' + X(m.i) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#fff" stroke-width="11" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+        '<line x1="' + X(m.i) + '" x2="' + X(m.i) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + YC[m.line] + '" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    });
+    h.labels.forEach(function (lab, j) {
+      var tip = lab + ' · ' + L.map(function (l, k) { return l.label + ' ' + fmtL(l.values[j], h.format); }).join(' · ') +
+        ' · YoY ' + pct(h.yoy[j]) + ' · Y/2Y ' + pct(h.y2y[j]) + (h.gap ? ' · gap to ' + (h.vs || 'control') + ' ' + fmtU(h.gap[j], 'pts') + ' YoY, ' + fmtU(h.gap2[j], 'pts') + ' Y/2Y' : '');
+      svg += '<rect class="hit" x="' + (j * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + CH + '" data-tip="' + esc(tip) + '"/>';
+    });
+    var mid = (hi + lo) / 2;
+    var legend = L.map(function (l, k) { return '<span><i style="border-color:' + YC[k] + (k === 2 ? ';border-top-style:dashed' : '') + '"></i>' + esc(l.label) + '</span>'; }).join('');
+    var read = '';
+    var when = h.headLabel || h.labels[i];
+    var zz = (row.r.metrics[c.key] || {}).z;
+    if (h.contrib != null) read += '<span><b>' + fmtU(h.contrib, 'pts') + '</b>of ' + esc(row.parent || '') + '’s ' + pct(h.total) + ' YoY' + (h.headLabel ? '' : ', ' + esc(h.labels[i])) + '</span>';
+    if (h.headLabel && zz != null) read += '<span><b>' + sig(zz) + '</b>' + esc(h.zLabel || (h.gap ? 'vs normal gap to ' + (h.vs || 'control') : RL)) + '</span>';
+    if (h.gap) read += '<span><b>' + fmtU(h.gap[i], 'pts') + '</b>' + esc(when) + ' gap to ' + esc(h.vs || 'control') + ', YoY</span><span><b>' + fmtU(h.gap2[i], 'pts') + '</b>gap, Y/2Y</span>';
+    if (h.mtd) read += '<span><b>' + pct(h.mtd.yoy) + '</b>' + esc(h.mtd.label) + ' YoY' + (h.mtd.gap != null ? ' (gap ' + fmtU(h.mtd.gap, 'pts') + ')' : '') + '</span>';
+    var marks = (h.markers || []).map(function (m) { return '<span>◯ on the ' + esc((L[m.line] || {}).label || '') + ' line: ' + esc(m.label) + '</span>'; }).join('');
+    return '<div class="mcard"><span class="lbl">' + esc(c.label) + '</span>' +
+      '<div class="v"><span class="big">' + pct(h.yoy[i]) + '</span><span class="s">' + esc(when) + ' YoY · <span style="color:' + YC[2] + ';font-weight:700">' + pct(h.y2y[i]) + '</span> Y/2Y</span></div>' +
+      '<div class="yl">' + legend + '</div>' +
+      '<div class="yo"><div class="ya"><span>' + fmtL(hi, h.format) + '</span><span>' + fmtL(mid, h.format) + '</span><span>' + fmtL(lo, h.format) + '</span></div>' +
+      '<div class="pl"><svg width="100%" height="' + CH + '" viewBox="0 0 ' + CW + ' ' + CH + '" preserveAspectRatio="none" role="img" aria-label="' + esc(row.r.name + ' ' + c.label + ' by month, this year against the two before it') + '">' + svg + '</svg></div></div>' +
+      '<div class="xl">' + h.labels.map(function (l, j) { return '<span>' + (n > 12 && j % 2 && j !== n - 1 ? '' : esc(l)) + '</span>'; }).join('') + '</div>' +
+      (read ? '<div class="yr">' + read + '</div>' : '') + (marks ? '<div class="yr">' + marks + '</div>' : '') + '</div>';
+  }
+
+  // v1.7 At a glance: one chart of every flagged metric's YoY (from the overlay entries' yoy), above the cards,
+  // to orient before the year overlays; follows the Weekly/Monthly toggle and the brand picker
+  var OC = ['#151515', '#0040EF', '#FF7125'];
+  // one chart per column group (a dataset: card, Amazon, TikTok Shop), side by side
+  function overviewCards(row, g) {
+    var H = (row.r.history || {})[g] || {}, out = [], k0 = 0;
+    (D.columns.groups || [{ label: '', span: cols.length }]).forEach(function (gr) {
+      var span = cols.slice(k0, k0 + (gr.span || 0)); k0 += gr.span || 0;
+      var fc = span.filter(function (c) { return c.flag && H[c.key] && H[c.key].yoy; });
+      if (fc.length) out.push(overviewCard(row, g, fc, gr.label));
+    });
+    return out.length ? '<div class="grid">' + out.join('') + '</div>' : '';
+  }
+  function overviewCard(row, g, fc, glabel) {
+    var H = (row.r.history || {})[g] || {};
+    var labels = H[fc[0].key].labels, n = labels.length;
+    var S = fc.map(function (c) { return H[c.key].yoy; });
+    var all = [0].concat.apply([0], S).filter(function (v) { return v != null; });
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * 0.1 || 1;
+    lo -= pad; hi += pad;
+    var CW = 1000, CH = 200, slot = CW / n;
+    var X = function (j) { return (j + 0.5) * slot; }, Y = function (v) { return 6 + (hi - v) / (hi - lo) * (CH - 12); };
+    var svg = '';
+    [0.25, 0.5, 0.75].forEach(function (q) { var y = 6 + q * (CH - 12); svg += '<line x1="0" x2="' + CW + '" y1="' + y + '" y2="' + y + '" stroke="#EDEDED" vector-effect="non-scaling-stroke"/>'; });
+    svg += '<line x1="0" x2="' + CW + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#7D7D7D" vector-effect="non-scaling-stroke"/>';
+    S.forEach(function (vals, k) {
+      var d = '', pen = false;
+      vals.forEach(function (v, j) { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(j).toFixed(1) + ' ' + Y(v).toFixed(1) + ' '; pen = true; });
+      svg += '<path d="' + d + '" fill="none" stroke="' + OC[k % 3] + '" stroke-width="' + (k === 0 ? 2.8 : 2.2) + '" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+      vals.forEach(function (v, j) { if (v != null) svg += '<line x1="' + X(j) + '" x2="' + X(j) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + OC[k % 3] + '" stroke-width="' + (j === n - 1 ? 9 : 5) + '" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; });
+    });
+    labels.forEach(function (lab, j) {
+      var tip = lab + ' · ' + fc.map(function (c, k) { return c.label + ' ' + pct(S[k][j]); }).join(' · ') + ' YoY';
+      svg += '<rect class="hit" x="' + (j * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + CH + '" data-tip="' + esc(tip) + '"/>';
+    });
+    var last = H[fc[0].key].headLabel || labels[n - 1];
+    var legend = fc.map(function (c, k) { return '<span><i style="border-color:' + OC[k % 3] + '"></i>' + esc(c.label) + ' <b style="color:#151515;font-family:var(--ca-font-sans);font-size:15px;letter-spacing:0;text-transform:none;margin-left:4px">' + pct(S[k][n - 1]) + '</b></span>'; }).join('');
+    var mid = (hi + lo) / 2;
+    return '<div class="mcard"><span class="lbl">At a glance' + (glabel ? ' · ' + esc(glabel) : '') + ' · YoY ' + (g === 'weekly' ? 'of each rolling 4 weeks' : 'by month') + ' · latest ' + esc(last) + '</span>' +
+      '<div class="yl" style="gap:22px">' + legend + '</div>' +
+      '<div class="yo"><div class="ya"><span>' + pct(hi) + '</span><span>' + pct(mid) + '</span><span>' + pct(lo) + '</span></div>' +
+      '<div class="pl"><svg width="100%" height="' + CH + '" viewBox="0 0 ' + CW + ' ' + CH + '" preserveAspectRatio="none" role="img" aria-label="' + esc(row.r.name + ' YoY for each metric') + '">' + svg + '</svg></div></div>' +
+      '<div class="xl">' + labels.map(function (l, j) { return '<span>' + (n > 12 && j % 2 && j !== n - 1 ? '' : esc(l)) + '</span>'; }).join('') + '</div></div>';
+  }
+
+  // v1.8 Why it's flagged: per flagged metric (either view, on its own grain), the name's YoY against its control's YoY as lines,
+  // then the series its σ is measured on (the gap to the control, or the name's own YoY) as bars, with the
+  // normal range (mean ± the chosen σ) shaded and the start of the current run beyond it marked. Reads
+  // history[gran][key].why (the monthly one carries its own monthly σ); replaces At a glance whenever present.
+  function whyAxis(hi, lo, unit) {
+    var f = function (v) { return unit === 'pts' ? sign(v) + Math.abs(v).toFixed(1) : pct(v); };
+    return '<div class="ya"><span>' + f(hi) + '</span><span>' + f((hi + lo) / 2) + '</span><span>' + f(lo) + '</span></div>';
+  }
+  var whyTitle = '';
+  function whyCards(row, g, thr) {
+    var H = (row.r.history || {})[g] || {}, mo = g === 'monthly';
+    var keys = cols.filter(function (c) { return c.flag && H[c.key] && H[c.key].why; });
+    if (!keys.length) return '';
+    var first = H[keys[0].key].why;
+    var cards = keys.map(function (c) {
+      var h = H[c.key].why, n = h.labels.length, mu = h.mean, sd = h.sd, lo = mu - thr * sd, hi = mu + thr * sd;
+      var gap = h.unit === 'pts', zl = h.z[n - 1], vl = h.values[n - 1], hot = zl != null && Math.abs(zl) >= thr;
+      var k0 = null;
+      for (var j = n - 1; j >= 0; j--) { if (h.z[j] != null && Math.abs(h.z[j]) >= thr && (zl > 0) === (h.z[j] > 0)) k0 = j; else break; }
+      var CW = 400, CH1 = 110, CH2 = 130, slot = CW / n, X = function (j) { return (j + 0.5) * slot; };
+      var ctl = h.control || [];
+      var lv = h.name.concat(ctl, [0]).filter(function (v) { return v != null; });
+      var l1 = Math.min.apply(null, lv), h1 = Math.max.apply(null, lv), p1 = (h1 - l1) * 0.12 || 1; l1 -= p1; h1 += p1;
+      var Y1 = function (v) { return 5 + (h1 - v) / (h1 - l1) * (CH1 - 10); };
+      var path = function (vals) { var d = '', pen = false; vals.forEach(function (v, j) { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(j).toFixed(1) + ' ' + Y1(v).toFixed(1) + ' '; pen = true; }); return d; };
+      var s1 = '<line x1="0" x2="' + CW + '" y1="' + Y1(0) + '" y2="' + Y1(0) + '" stroke="#CACACA" vector-effect="non-scaling-stroke"/>' +
+        (h.control ? '<path d="' + path(ctl) + '" fill="none" stroke="#7D7D7D" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>' : '') +
+        '<path d="' + path(h.name) + '" fill="none" stroke="#151515" stroke-width="2.6" vector-effect="non-scaling-stroke"/>';
+      h.labels.forEach(function (lab, j) {
+        var tip = lab + ' · ' + row.r.name + ' ' + pct(h.name[j]) + (h.control ? ' · ' + (h.controlName || 'Control') + ' ' + pct(ctl[j]) : '') + ' YoY';
+        s1 += '<rect class="hit" x="' + (j * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + CH1 + '" data-tip="' + esc(tip) + '"/>';
+      });
+      var gv = h.values.filter(function (v) { return v != null; }).concat([0, lo, hi]);
+      var l2 = Math.min.apply(null, gv), h2 = Math.max.apply(null, gv), p2 = (h2 - l2) * 0.08 || 1; l2 -= p2; h2 += p2;
+      var Y2 = function (v) { return 4 + (h2 - v) / (h2 - l2) * (CH2 - 8); }, y0 = Y2(0), bw = slot * 0.62;
+      var s2 = '<rect x="0" y="' + Y2(hi).toFixed(1) + '" width="' + CW + '" height="' + Math.max(1, Y2(lo) - Y2(hi)).toFixed(1) + '" fill="#EDEDED"/>' +
+        '<line x1="0" x2="' + CW + '" y1="' + Y2(mu) + '" y2="' + Y2(mu) + '" stroke="#7D7D7D" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>' +
+        '<line x1="0" x2="' + CW + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#151515" stroke-width="0.6" vector-effect="non-scaling-stroke"/>';
+      h.values.forEach(function (v, j) {
+        if (v == null) return;
+        var z = h.z[j], out = Math.abs(z) >= thr;
+        var fill = out ? (j === n - 1 ? (z > 0 ? P.upDot : P.dnDot) : (z > 0 ? P.upMid : P.dnMid)) : (j === n - 1 ? '#151515' : '#CACACA');
+        s2 += '<rect x="' + (j * slot + (slot - bw) / 2).toFixed(1) + '" y="' + Math.min(Y2(v), y0).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, Math.abs(Y2(v) - y0)).toFixed(1) + '" rx="1.5" fill="' + fill + '" pointer-events="none"/>';
+        s2 += '<rect class="hit" x="' + (j * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + CH2 + '" data-tip="' + esc(h.labels[j] + ' · ' + (gap ? 'gap ' : 'YoY ') + fmtU(v, h.unit) + ' · ' + sig(z)) + '"/>';
+      });
+      if (k0 != null) s2 += '<line x1="' + (k0 * slot).toFixed(1) + '" x2="' + (k0 * slot).toFixed(1) + '" y1="0" y2="' + CH2 + '" stroke="' + (zl > 0 ? P.upText : P.dnText) + '" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>';
+      var vcol = hot ? (zl > 0 ? P.upText : P.dnText) : '#151515';
+      var when = k0 != null ? 'Beyond ±' + thr.toFixed(1) + 'σ since ' + (mo ? '' : 'the 4 weeks to ') + esc(h.labels[k0]) : 'Inside ±' + thr.toFixed(1) + 'σ of normal';
+      var b = function (v) { return ' <b style="color:#151515;font-family:var(--ca-font-sans);font-size:12px;letter-spacing:0;text-transform:none">' + pct(v) + '</b>'; };
+      var xl = '<div class="xl">' + h.labels.map(function (l, j) { return '<span>' + (j === 0 || j === n - 1 || j === Math.floor((n - 1) / 2) ? esc(l) : '') + '</span>'; }).join('') + '</div>';
+      return '<div class="mcard"><span class="lbl">' + esc(c.label) + (gap ? ' · gap to ' + esc(h.controlName || 'control') : ' · vs its own range') + '</span>' +
+        '<div class="v" style="flex-wrap:wrap;row-gap:2px"><span class="big" style="white-space:nowrap;color:' + vcol + '">' + fmtU(vl, h.unit) + '</span><span class="s">' + (zl == null ? '' : sig(zl) + (mo ? ' monthly' : '') + ' · ') + 'normal ' + fmtU(mu, h.unit) + ' ± ' + sd.toFixed(1) + '</span></div>' +
+        '<span style="font-size:12px;font-weight:600;color:' + (k0 != null ? vcol : '#545454') + '">' + when + '</span>' +
+        '<div class="yl" style="gap:4px 12px;letter-spacing:.03em"><span><i style="border-color:#151515"></i>' + esc(row.r.name) + b(h.name[n - 1]) + '</span>' +
+        (h.control ? '<span><i style="border-color:#7D7D7D;border-top-style:dashed"></i>' + esc(h.controlName || 'Control') + b(ctl[n - 1]) + '</span>' : '') + '</div>' +
+        '<div class="yo">' + whyAxis(h1, l1, '%') + '<div class="pl"><svg width="100%" height="' + CH1 + '" viewBox="0 0 ' + CW + ' ' + CH1 + '" preserveAspectRatio="none" role="img" aria-label="' + esc(row.r.name + ' ' + c.label + ' YoY by ' + (mo ? 'month' : 'week') + (h.control ? ', against ' + (h.controlName || 'its control') : '')) + '">' + s1 + '</svg></div></div>' +
+        '<div style="height:10px"></div>' +
+        '<div class="yo">' + whyAxis(h2, l2, h.unit) + '<div class="pl"><svg width="100%" height="' + CH2 + '" viewBox="0 0 ' + CW + ' ' + CH2 + '" preserveAspectRatio="none" role="img" aria-label="' + esc(row.r.name + ' ' + c.label + (gap ? ' gap to its control' : ' YoY') + ' by ' + (mo ? 'month' : 'week') + ', with its normal range') + '">' + s2 + '</svg></div></div>' + xl + '</div>';
+    }).join('');
+    var anyGap = keys.some(function (c) { return H[c.key].why.unit === 'pts'; });
+    var allGap = keys.every(function (c) { return H[c.key].why.unit === 'pts'; });
+    whyTitle = 'Why it’s flagged · ' + (mo ? 'each month’s YoY' : 'each rolling 4 weeks’ YoY') + '{to}' + (anyGap ? ', against its ' + (H[keys[0].key].vs || 'control') : '');
+    return '<div class="grid">' + cards + '</div>' +
+      '<span style="font-size:12px;color:#545454">' +
+      'Lower charts: bars = ' + (allGap ? 'the gap to its ' + esc(H[keys[0].key].vs || 'control') + ', in pts' : anyGap ? 'the gap to its ' + esc(H[keys[0].key].vs || 'control') + ' in pts, or its own YoY in % where the card shows %' : 'its own YoY, in %') +
+      '; gray band = inside the flag line, the average ± ' + thr.toFixed(1) + 'σ over ' + (mo ? 'the 12 months' : 'the 52 weeks') + ' from ' + esc(first.baseFrom) + ' to ' + esc(first.baseTo) + (mo ? ' (the latest month is left out). Monthly σ can differ from the row’s σ, which is weekly.' : ' (the latest 4 weeks are left out).') +
+      ' Colored bars sit outside it; the dashed line marks where the current run beyond it began.' +
+      (anyGap ? ' σ measures the gap, not ' + esc(/['’]s$/.test(row.r.name) ? row.r.name : row.r.name + '’s') + ' own YoY: a steady YoY can flag when the ' + esc(H[keys[0].key].vs || 'control') + ' moves.' : '') + '</span>';
+  }
+
+  // v1.14 Deep dive: one report on the name, as a new run, from row.deepDive. A flagged row's is anchored on the
+  // inflection the builder dated off the row's own weekly σ series; the prompt carries what the list settled.
+  function deepDive(r) {
+    var n = r.deepDive; if (!n) return '';
+    var pctS = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%'; };
+    var a = n.anchor, name = esc(r.name), rep = esc(n.reportLabel);
+    var q = a ? 'What turned ' + name + '? ' + (n.report === 'company-earnings-preview' ? 'An earnings preview' : 'A full report') + ' on ' + name + ', starting from the events around the ' + (a.up ? 'climb' : 'drop') + '.'
+      : n.report === 'company-earnings-preview' ? 'An earnings preview on ' + name + ': what its quarter is tracking at, what drove it, and how it compares with its peers.'
+      : 'A full report on ' + name + ': share against its competitors, the customers it shares, who it is losing, whether it keeps new customers, and what its dated events did.';
+    var dl = '';
+    if (a) {
+      var inf = esc(a.metric) + ' moved past the ±' + a.line.toFixed(1) + 'σ flag line in the 4 weeks to ' + esc(a.crossed) + ' (now ' + sig(a.z) + (a.control ? ' against ' + esc(a.control) : ' against its own history') + '); ' +
+        (a.began ? 'the move began in the 4 weeks to ' + esc(a.began) + '.' : 'the move began before the weeks drawn above.') +
+        (a.also && a.also.length ? ' Also flagged: ' + esc(a.also.join('; ')) + '.' : '') +
+        (a.composition ? ' Since then, its own YoY went from ' + pctS(a.composition.nameFrom) + ' to ' + pctS(a.composition.nameTo) +
+          ' and the control’s from ' + pctS(a.composition.controlFrom) + ' to ' + pctS(a.composition.controlTo) + ': ' + esc(a.composition.text) + '.' : '');
+      var ev = 'Searched ' + esc(a.from) + ' to ' + esc(a.to) + ', and the same weeks a year earlier (' + esc(a.yearFrom) + ' to ' + esc(a.yearTo) + '). ' +
+        (n.events && n.events.length ? 'On file: ' + esc(n.events.join('; ')) + '.' : 'No dated event on file in those weeks yet: the report looks for one.');
+      dl = '<dl><dt>Inflection</dt><dd>' + inf + '</dd><dt>Events</dt><dd>' + ev + '</dd></dl>';
+    }
+    return '<div class="dd' + (a ? '' : ' plain') + '">' +
+      '<div class="nh"><span class="nk">Deep dive</span><span class="ns">' + rep + ' · a new run</span></div>' +
+      '<p class="nq">' + q + '</p>' + dl +
+      (n.lapping ? '<p class="lap">Read with care: ' + esc(n.lapping) + '.</p>' : '') +
+      '<div class="na"><button type="button" class="chip sm dark" aria-pressed="true" data-ddcopy="1">Copy prompt</button>' +
+      '<button type="button" class="chip sm" data-ddshow="1" aria-expanded="false">▾ See the prompt</button><span class="copied" aria-live="polite"></span></div>' +
+      '<pre hidden>' + esc(n.prompt) + '</pre></div>';
+  }
+
+  function detailRow(row0, thr) {
+    // v1.6: a ticker's brand picker; the cards below draw whichever entity is picked, the ticker by default
+    var BR = row0.r.brands || [], sel = BR[state.brand];
+    var row = sel ? { r: sel, parent: row0.r.name } : row0;
+    var watch = Math.round((thr - (D.meta.watchGap != null ? D.meta.watchGap : 0.5)) * 10) / 10, g = state.gran, H = row.r.history || {};
+    var cards = cols.filter(function (c) { return c.flag; }).map(function (c) {
+      var m = row.r.metrics[c.key] || {};
+      var h = (H[g] || {})[c.key];
+      if (m.value == null) return '<div class="mcard"><span class="lbl">' + esc(c.label) + '</span><div class="v"><span class="big" style="color:#545454;font-weight:500">—</span><span class="s">No coverage on this channel</span></div></div>';
+      if (h && h.kind === 'years') return yearsCard(row, c, h);
+      if (!h || !h.values || !h.values.length || !h.sd) return '<div class="mcard"><span class="lbl">' + esc(c.label) + '</span><div class="v"><span class="big">' + pct(m.value) + '</span><span class="s">No history supplied</span></div></div>';
+      var vals = h.values, n = vals.length, mu = h.mean, sd = h.sd;
+      var last = vals[n - 1], zl = (last - mu) / sd;
+      var lo = mu - watch * sd, hi = mu + watch * sd;
+      var ymin = Math.min.apply(null, [0, lo].concat(vals)), ymax = Math.max.apply(null, [0, hi].concat(vals));
+      // Chart is 400 x 150 user units; each period gets an invisible full-height hit area that shows its value on hover.
+      var CW = 400, CH = 150;
+      var Y = function (v) { return 6 + (ymax - v) / (ymax - ymin || 1) * (CH - 12); };
+      var slot = CW / n, bw = slot * 0.62, y0 = Y(0);
+      var labs = h.labels || [];
+      var bars = vals.map(function (v, j) {
+        var out = v > hi || v < lo;
+        var fill = j === n - 1 ? (Math.abs(zl) >= thr ? (v > mu ? P.upDot : P.dnDot) : '#151515') : out ? (v > mu ? P.upMid : P.dnMid) : '#CACACA';
+        var yv = Y(v);
+        var tip = (labs[j] || '') + ' · ' + fmtU(v, h.unit) + ' · ' + sig((v - mu) / sd);
+        return '<rect class="hit" x="' + (j * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + CH + '" data-tip="' + esc(tip) + '"/>' +
+          '<rect x="' + (j * slot + (slot - bw) / 2).toFixed(1) + '" y="' + Math.min(yv, y0).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, Math.abs(yv - y0)).toFixed(1) + '" rx="2" fill="' + fill + '" pointer-events="none"/>';
+      }).join('');
+      var vcol = Math.abs(zl) >= thr ? (zl > 0 ? P.upText : P.dnText) : '#151515';
+      return '<div class="mcard"><span class="lbl">' + esc(c.label) + '</span>' +
+        '<div class="v"><span class="big" style="color:' + vcol + '">' + fmtU(last, h.unit) + '</span><span class="s">' + sig(zl) + ' ' + esc(h.zLabel || RL) + '</span></div>' +
+        '<svg width="100%" height="150" viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label="' + esc(row.r.name + ' ' + c.label + (h.unit === 'pts' ? ' gap by ' : ' YoY by ') + (g === 'weekly' ? 'week' : 'month') + ', latest ' + fmtU(last, h.unit)) + '">' +
+        '<rect x="0" y="' + Y(hi).toFixed(1) + '" width="' + CW + '" height="' + Math.max(1, Y(lo) - Y(hi)).toFixed(1) + '" fill="#EDEDED" pointer-events="none"/>' +
+        '<line x1="0" y1="' + y0.toFixed(1) + '" x2="' + CW + '" y2="' + y0.toFixed(1) + '" stroke="#7D7D7D" stroke-width="1" vector-effect="non-scaling-stroke" pointer-events="none"/>' + bars + '</svg>' +
+        '<div class="ax"><span>' + esc(labs[0] || '') + '</span><span>' + esc(labs[Math.floor((n - 1) / 2)] || '') + '</span><span>' + esc(labs[n - 1] || '') + '</span></div></div>';
+    }).join('');
+    var overlay = cols.some(function (c) { var h = (H[g] || {})[c.key]; return c.flag && h && h.kind === 'years'; });
+    var titles = D.meta.detailTitles || { weekly: 'Weekly YoY', monthly: 'Monthly YoY' };
+    var chip = function (k, label) { return '<button type="button" class="chip sm dark" data-gran="' + k + '" aria-pressed="' + (g === k) + '">' + label + '</button>'; };
+    whyTitle = '';
+    var whyHtml = whyCards(row, g, thr);
+    var whyBlock = whyHtml || (whyCards(row, g === 'weekly' ? 'monthly' : 'weekly', thr) ? '' : overviewCards(row, g));
+    if (!whyHtml) whyTitle = '';
+    var whyT = whyTitle;
+    return '<tr class="detail"><td class="l" colspan="' + NC + '"><div class="in">' +
+      '<div class="hd"><span class="ttl">' + esc(sel ? sel.name + ' (' + row0.r.name + ')' : row.r.name) + ' · ' + esc(whyHtml ? whyT.replace('{to}', (g === 'weekly' ? D.meta.cut : D.meta.fill) ? ' to ' + (g === 'weekly' ? D.meta.cut : D.meta.fill) : '') : titles[g]) + '</span>' +
+      '<div role="group" aria-label="Granularity" style="display:flex;gap:6px">' + chip('weekly', 'Weekly') + chip('monthly', 'Monthly') + '</div></div>' +
+      (BR.length ? '<div class="bpick" role="group" aria-label="Brand"><span class="k">Show</span>' +
+        [{ name: 'All brands' + (row0.r.tag ? ' · ' + row0.r.tag : ''), i: -1 }].concat(BR.map(function (b, k) { return { name: b.name, i: k }; })).map(function (b) {
+          return '<button type="button" class="chip sm" data-brand="' + b.i + '" aria-pressed="' + (state.brand === b.i) + '">' + esc(b.name) + '</button>';
+        }).join('') + '</div>' : '') +
+      whyBlock +
+      (whyHtml ? '<button type="button" class="chip sm" data-more="1" aria-expanded="' + state.more + '" style="align-self:flex-start;margin-top:6px">' +
+        (state.more ? '▴ Hide' : '▾ Show') + ' levels against one and two years earlier · ' + (cards.split('class="mcard"').length - 1) + ' charts</button>' : '') +
+      (whyHtml && !state.more ? '' : '<div class="grid">' + cards + '</div>' +
+      (overlay ? '<span style="font-size:12px;color:#545454">' + (g === 'weekly' ? 'Lines = each week’s rolling 4-week total, this year against the same weeks one and two years earlier; the last point of Current against 1Y ago is the row’s value.' : 'Lines = each month’s level, this year against the same months one and two years earlier.') + ' A line that dips a year ago makes this year’s YoY look strong; the two-year line shows whether it is. Hover a ' + (g === 'weekly' ? 'week' : 'month') + ' for every value.</span>' :
+      '<span style="font-size:12px;color:#545454">Bars = each period’s value (YoY %, or the gap to the name’s control, its category or brand basket, where a card shows pts). Gray band = inside the edging line (±' + watch.toFixed(1) + 'σ); colored bars fall outside it; the dark bar is the latest period.</span>')) +
+      deepDive(row0.r) +
+      '</div></td></tr>';
+  }
+
+  // v1.12 Compare: each name's YoY on one chart, above the list, from the series Why it's flagged already
+  // carries (history.<gran>.<key>.why.name; else the overlay's yoy). Up to CMP_MAX lines at once, each with its
+  // own color; every name is treated alike. It opens on meta.compare.defaults when the data names them, else on
+  // the five names at the top of the list (largest σ). Hover and selection redraw only this section.
+  var CMP_MAX = 5;
+  var CMP_COLORS = ['#0040EF', '#A58900', '#1D6B00', '#5585FF', '#68D133'];   // checked for color-vision separation; the end labels and the readout name every line
+  function cmpSeries(r, g, k) {
+    var h = r.history && r.history[g] && r.history[g][k];
+    if (!h) return null;
+    if (h.why && h.why.name && h.why.labels) return { labels: h.why.labels, v: h.why.name, four: true };
+    if (h.yoy && h.labels) return { labels: h.labels, v: h.yoy, four: true };
+    if (h.values && h.labels && h.kind !== 'years' && h.unit !== 'pts') return { labels: h.labels, v: h.values };   // bar form, when its bars are YoY %
+    return null;
+  }
+  // v1.13 Share of set: each name's level (spend or transactions) over the total of every name on the list, from
+  // row.levels (the builder's last 52 weeks and 36 months; a name with no spend yet counts as 0, its first period
+  // in "from"). Older data falls back to the year overlays' levels (13 weeks; Jan–Nov of three years, so the
+  // Decembers are missing). A period missing any name has no share.
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function cmpLevels(r, g, k) {
+    var lv = r.levels && r.levels[g] && r.levels[g][k];
+    if (lv && lv.labels && lv.values) return { labels: lv.labels, v: lv.values, from: lv.from };
+    var h = r.history && r.history[g] && r.history[g][k];
+    if (!h || h.kind !== 'years' || h.format === 'price' || !h.lines || !h.lines.length) return null;
+    if (g === 'weekly') return { labels: h.labels, v: h.lines[0].values };
+    // monthly: this year's line and the two before it, laid end to end on calendar months (a month none covers stays empty)
+    var fill = String(D.meta.fill || ''), fy = parseInt(fill.slice(-4), 10), fm = MON.indexOf(fill.slice(0, 3));
+    if (!fy || h.labels.some(function (l) { return MON.indexOf(l) < 0; })) return { labels: h.labels, v: h.lines[0].values };
+    var last = h.labels.length - 1, y = MON.indexOf(h.labels[last]) > fm && fm >= 0 ? fy - 1 : fy, yrs = [];
+    for (var i = last; i >= 0; i--) { if (i < last && MON.indexOf(h.labels[i]) > MON.indexOf(h.labels[i + 1])) y--; yrs[i] = y; }
+    var at = {};
+    h.lines.slice(0, 3).forEach(function (ln, back) { h.labels.forEach(function (l, i) { if (ln.values[i] != null) at[(yrs[i] - back) * 12 + MON.indexOf(l)] = ln.values[i]; }); });
+    var keys = Object.keys(at).map(Number), a = Math.min.apply(null, keys), b = Math.max.apply(null, keys), labels = [], v = [];
+    for (var t = a; t <= b; t++) { labels.push(MON[t % 12] + " '" + String(Math.floor(t / 12)).slice(-2)); v.push(at[t] == null ? null : at[t]); }
+    return { labels: labels, v: v };
+  }
+  function cmpShare() {
+    var axis = [], raw = {};
+    D.rows.forEach(function (r) { var s = cmpLevels(r, cmp.gran, cmp.metric); if (s) { raw[r.name] = s; if (s.labels.length > axis.length) axis = s.labels; } });
+    var names = Object.keys(raw), L = {}, S = {}, late = [];
+    names.forEach(function (n) { if (raw[n].from) late.push(n + ' (' + raw[n].from + ')'); });
+    names.forEach(function (n) { var at = {}; raw[n].labels.forEach(function (l, i) { at[l] = raw[n].v[i]; }); L[n] = axis.map(function (l) { return at[l] == null ? null : at[l]; }); S[n] = []; });
+    axis.forEach(function (_, i) {
+      var tot = 0, ok = true;
+      names.forEach(function (n) { if (L[n][i] == null) ok = false; else tot += L[n][i]; });
+      names.forEach(function (n) { S[n][i] = ok && tot > 0 ? 100 * L[n][i] / tot : null; });   // a period missing any name has no share
+    });
+    var a = 0, b = axis.length - 1, any = function (i) { return names.some(function (n) { return S[n][i] != null; }); };
+    while (a < b && !any(a)) a++;
+    while (b > a && !any(b)) b--;
+    names.forEach(function (n) { S[n] = S[n].slice(a, b + 1); });   // trim periods no name has a share in
+    return { labels: axis.slice(a, b + 1), S: S, four: true, count: names.length, late: late };
+  }
+  var CMP_METS = cols.filter(function (c) { return D.rows.some(function (r) { return cmpSeries(r, 'weekly', c.key) || cmpSeries(r, 'monthly', c.key); }); });
+  var CMP_GRS = [['weekly', 'Weekly'], ['monthly', 'Monthly']].filter(function (g) {
+    return CMP_METS.some(function (c) { return D.rows.some(function (r) { return cmpSeries(r, g[0], c.key); }); });
+  });
+  var SHARE_METS = cols.filter(function (c) { return D.rows.some(function (r) { return cmpLevels(r, 'weekly', c.key) || cmpLevels(r, 'monthly', c.key); }); });
+  var CMP_SHOW = !(D.meta.compare && D.meta.compare.show === false) && CMP_METS.length > 0 && D.rows.length > 1;
+  var cmp = { metric: CMP_METS.length ? CMP_METS[0].key : null, gran: CMP_GRS.length ? CMP_GRS[0][0] : 'weekly',
+              on: [], slot: {}, hover: null, focus: null, alert: '', mode: 'yoy' };
+  function cmpDefaults() {
+    var names = D.rows.map(function (r) { return r.name; });
+    var pick = ((D.meta.compare && D.meta.compare.defaults) || []).filter(function (n) { return names.indexOf(n) >= 0; });
+    if (!pick.length) pick = computeRows(state.thr).filter(function (x) { return x.top; }).map(function (x) { return x.r.name; });
+    return pick.slice(0, CMP_MAX);
+  }
+  function cmpSelect(list) { cmp.on = list.slice(); cmp.slot = {}; list.forEach(function (n, i) { cmp.slot[n] = i; }); cmp.alert = ''; }
+  if (CMP_SHOW) cmpSelect(cmpDefaults());
+
+  function cmpData() {
+    if (cmp.mode === 'share') return cmpShare();
+    var axis = [], raw = {}, four = true;
+    D.rows.forEach(function (r) { var s = cmpSeries(r, cmp.gran, cmp.metric); if (s) { raw[r.name] = s; if (!s.four) four = false; if (s.labels.length > axis.length) axis = s.labels; } });
+    var S = {};
+    Object.keys(raw).forEach(function (n) {
+      var at = {}; raw[n].labels.forEach(function (l, i) { at[l] = raw[n].v[i]; });
+      S[n] = axis.map(function (l) { return at[l] == null ? null : at[l]; });
+    });
+    return { labels: axis, S: S, four: four };   // four: every series is a rolling 4-week YoY (the builder's)
+  }
+
+  function wkUnit(g) { return g === 'weekly' ? 'week' : 'month'; }
+  function renderCompare() {
+    var box = document.getElementById('wl-cmp');
+    if (!box) return;
+    var g = cmp.gran, k = cmp.metric, d = cmpData(), labels = d.labels, S = d.S, n = labels.length, SH = cmp.mode === 'share';
+    var names = D.rows.map(function (r) { return r.name; });
+    var have = names.filter(function (nm) { return S[nm]; });
+    var on = cmp.on.filter(function (nm) { return S[nm]; });
+    var col = function (nm) { return CMP_COLORS[cmp.slot[nm] != null ? cmp.slot[nm] : 0]; };
+    var median = labels.map(function (_, i) {
+      var v = have.map(function (nm) { return S[nm][i]; }).filter(function (q) { return q != null; }).sort(function (a, b) { return a - b; });
+      if (!v.length) return null;
+      var h = Math.floor(v.length / 2);
+      return v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2;
+    });
+    if (SH) median = labels.map(function () { return null; });
+    var pc = function (v) { return v == null ? '—' : SH ? v.toFixed(1) + '%' : pct(v); };
+
+    // one axis fitted to the data: it covers every selected line except at most its two highest and two lowest
+    // points, and only where they are spikes, so a one-week spike is pinned to the edge but a line that stays high
+    // sets the scale
+    var KEEP = 2;
+    function fit(names) {
+      var a = 0, b = 0;
+      names.map(function (nm) { return S[nm]; }).concat([median]).forEach(function (arr, j) {
+        var v = arr.filter(function (q) { return q != null; }).sort(function (p, q) { return p - q; });
+        if (!v.length) return;
+        var k = j === names.length ? 0 : Math.min(KEEP, Math.floor((v.length - 1) / 2));
+        var lo1 = v[k], hi1 = v[v.length - 1 - k], room = 0.5 * Math.max(hi1 - lo1, 1);
+        // a left-out point comes back unless it would stretch the line's own range by more than half: only a real
+        // spike is pinned, and the latest point is never pinned (it is the row's headline)
+        for (var q = k - 1; q >= 0; q--) if (v[q] >= lo1 - room) lo1 = v[q];
+        for (q = v.length - k; q < v.length; q++) if (v[q] <= hi1 + room) hi1 = v[q];
+        var last = null; for (q = arr.length - 1; q >= 0; q--) if (arr[q] != null) { last = arr[q]; break; }
+        if (last != null) { lo1 = Math.min(lo1, last); hi1 = Math.max(hi1, last); }
+        a = Math.min(a, lo1); b = Math.max(b, hi1);
+      });
+      var st = 500;
+      [2, 5, 10, 20, 25, 50, 100, 200, 250, 500].some(function (s) { if (Math.ceil(b / s) - Math.floor(a / s) <= 6) { st = s; return true; } return false; });
+      a = Math.floor(a / st) * st; b = Math.ceil(b / st) * st; if (b === a) b = a + st;
+      return { lo: a, hi: b, step: st };
+    }
+    var ax = fit(on), lo = ax.lo, hi = ax.hi, step = ax.step;
+    var clip = function (v) { return Math.max(lo, Math.min(hi, v)); };
+    // when one line stretches the axis to twice or more what the others need, say so
+    var setter = null;
+    if (!SH && on.length >= 2) on.forEach(function (nm) {
+      var r = fit(on.filter(function (o) { return o !== nm; }));
+      if ((hi - lo) >= 2 * (r.hi - r.lo)) setter = nm;
+    });
+    var H = 340, W = 1000, PAD = 8, NS = ' vector-effect="non-scaling-stroke"';
+    var x = function (i) { return n < 2 ? W / 2 : i / (n - 1) * W; };
+    var y = function (v) { return PAD + (hi - clip(v)) / (hi - lo) * (H - 2 * PAD); };
+    var path = function (a) {
+      var p = '', pen = false;
+      a.forEach(function (v, i) { if (v == null) { pen = false; return; } p += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; pen = true; });
+      return p;
+    };
+    var dot = function (i, v, c, r) {
+      var p = 'M' + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' l0 0';
+      return '<path d="' + p + '" stroke="#fff" stroke-width="' + (r + 4) + '" stroke-linecap="round"' + NS + '/><path d="' + p + '" stroke="' + c + '" stroke-width="' + r + '" stroke-linecap="round"' + NS + '/>';
+    };
+    var sw = function (c, dash, w, wd) {
+      wd = wd || 24;
+      return '<svg width="' + wd + '" height="10" viewBox="0 0 ' + wd + ' 10" aria-hidden="true"><line x1="1" y1="5" x2="' + (wd - 1) + '" y2="5" stroke="' + c + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + ' stroke-linecap="round"/></svg>';
+    };
+
+    var ticks = [];
+    for (var t = lo; t <= hi + 1e-9; t += step) ticks.push(t);
+    var svg = ticks.map(function (t) { return '<path d="M0 ' + y(t).toFixed(1) + ' H' + W + '" stroke="' + (t === 0 ? '#151515' : '#E0E0E0') + '" stroke-width="1" fill="none"' + NS + '/>'; }).join('');
+    if (!SH) svg += '<path d="' + path(median) + '" stroke="#545454" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round" fill="none"' + NS + '/>';
+    on.forEach(function (nm) {
+      var dim = cmp.focus && cmp.focus !== nm && on.indexOf(cmp.focus) >= 0;
+      svg += '<path d="' + path(S[nm]) + '" stroke="' + col(nm) + '" stroke-opacity="' + (dim ? 0.2 : 1) + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"' + NS + '/>';
+    });
+    var off = [], unit = wkUnit(g);
+    on.forEach(function (nm) {
+      var up = [], dn = [];
+      S[nm].forEach(function (v, i) { if (v == null) return; if (v > hi) up.push(i); else if (v < lo) dn.push(i); if (v > hi || v < lo) svg += dot(i, v, col(nm), 7); });
+      var say = function (ix, word, pick) {
+        if (!ix.length) return;
+        var m = ix.reduce(function (p, i) { return pick(S[nm][i], S[nm][p]) ? i : p; }, ix[0]);
+        off.push(nm + ': ' + ix.length + ' ' + unit + (ix.length > 1 ? 's' : '') + ' ' + word + ' the scale, ' + (word === 'above' ? 'up to ' : 'down to ') + pc(S[nm][m]) + ' (' + labels[m] + ')');
+      };
+      say(up, 'above', function (a, b) { return a > b; });
+      say(dn, 'below', function (a, b) { return a < b; });
+    });
+    var idx = cmp.hover == null ? n - 1 : cmp.hover;
+    if (cmp.hover != null && n) {
+      svg += '<path d="M' + x(idx).toFixed(1) + ' 0 V' + H + '" stroke="#151515" stroke-width="1"' + NS + '/>';
+      on.forEach(function (nm) { if (S[nm][idx] != null) svg += dot(idx, S[nm][idx], col(nm), 9); });
+    }
+
+    // end labels, nudged apart (px of the 340px plot)
+    var ends = on.filter(function (nm) { return S[nm][n - 1] != null; }).map(function (nm) { return { nm: nm, yy: y(S[nm][n - 1]) }; })
+      .sort(function (a, b) { return a.yy - b.yy; });
+    for (var i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 18) ends[i].yy = ends[i - 1].yy + 18;
+    var over = ends.length ? ends[ends.length - 1].yy - (H - 6) : 0;
+    if (over > 0) ends.forEach(function (e) { e.yy -= over; });
+
+    var xi = [], nx = Math.min(7, n);
+    for (var j = 0; j < nx; j++) { var q = Math.round(j * (n - 1) / Math.max(1, nx - 1)); if (xi.indexOf(q) < 0) xi.push(q); }
+
+    var label = {}; CMP_METS.forEach(function (c) { label[c.key] = c.label || c.header; });
+    var full = on.length >= CMP_MAX, wk = g === 'weekly', four = wk && d.four;
+    var h = '<div class="c-top"><div class="c-ttl"><span class="eyebrow">Compare</span>' +
+      '<h2 id="cmp-title">' + esc(label[k]) + (SH ? ' share of the ' + d.count + ' names, ' + (wk ? 'rolling 4 weeks' : 'by month') : ' YoY, ' + (four ? 'rolling 4 weeks' : wk ? 'by week' : 'by month')) + '</h2>' +
+      '<span class="c-sub">' + (SH ? 'Each point is a name’s share of the list’s combined ' + esc(label[k].toLowerCase()) + (wk ? ' in the 4 weeks to that date' : ' in that month') : four ? 'Each point is the 4 weeks to that date against the same weeks a year earlier' : wk ? 'Each point is that week against the same week a year earlier' : 'Each point is a calendar month against the same month a year earlier') +
+      (n ? ' · ' + esc(labels[0]) + ' to ' + esc(labels[n - 1]) : '') + '</span></div>' +
+      '<div class="c-segs">' +
+      (SHARE_METS.length ? '<div class="c-sg" role="group" aria-label="Measure"><button type="button" class="chip sm" data-cmode="yoy" aria-pressed="' + !SH + '">YoY</button><button type="button" class="chip sm" data-cmode="share" aria-pressed="' + SH + '">Share of set</button></div>' : '') +
+      ((SH ? SHARE_METS : CMP_METS).length > 1 ? '<div class="c-sg" role="group" aria-label="Metric">' + (SH ? SHARE_METS : CMP_METS).map(function (c) {
+        return '<button type="button" class="chip sm" data-cm="' + esc(c.key) + '" aria-pressed="' + (k === c.key) + '">' + esc(label[c.key]) + '</button>';
+      }).join('') + '</div>' : '') +
+      (CMP_GRS.length > 1 ? '<div class="c-sg" role="group" aria-label="Period">' + CMP_GRS.map(function (p) {
+        return '<button type="button" class="chip sm" data-cg="' + p[0] + '" aria-pressed="' + (g === p[0]) + '">' + p[1] + '</button>';
+      }).join('') + '</div>' : '') + '</div></div>';
+
+    h += '<div class="c-bar"><span class="c-cnt">' + on.length + ' of ' + CMP_MAX + ' on the chart · ' + (full ? 'turn one off to add another' : 'tap a name to add it') + '</span>' +
+      '<span><button type="button" class="c-lk" data-cr="1">Reset</button><button type="button" class="c-lk" data-cc="1">Clear</button></span></div>';
+    h += '<div class="c-chips" role="group" aria-label="Names on the chart">' + names.map(function (nm) {
+      var isOn = on.indexOf(nm) >= 0, last = S[nm] ? S[nm][n - 1] : null;
+      return '<button type="button" class="c-bt" data-cb="' + esc(nm) + '" aria-pressed="' + isOn + '"' + (!isOn && full ? ' aria-disabled="true"' : '') + (S[nm] ? '' : ' disabled') + '>' +
+        (isOn ? sw(col(nm), '', 2) : '') + '<span>' + esc(nm) + '</span><span class="c-lv">' + pc(last) + '</span></button>';
+    }).join('') + '</div>';
+    if (cmp.alert) h += '<span class="c-alert" role="status">' + esc(cmp.alert) + '</span>';
+
+    h += '<div class="c-body"><div class="c-col"><div class="c-row">' +
+      '<div class="c-ya" aria-hidden="true">' + ticks.map(function (t) { return '<span style="top:' + (y(t) / H * 100).toFixed(2) + '%">' + (SH ? '' : t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t) + '%</span>'; }).join('') + '</div>' +
+      '<div class="c-plot"><svg role="img" aria-label="' + esc(label[k] + (SH ? ' share of the list for ' : ' YoY for ') + (on.join(', ') || 'no names') + (SH ? '' : ', with the median of the ' + have.length + ' names')) + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + svg + '</svg>' +
+      (on.length ? '' : '<div class="c-empty">Pick up to ' + CMP_MAX + ' names above</div>') + '</div>' +
+      '<div class="c-el" aria-hidden="true">' + ends.map(function (e) { return '<span style="top:' + (e.yy / H * 100).toFixed(2) + '%"><i style="background:' + col(e.nm) + '"></i>' + esc(e.nm) + '</span>'; }).join('') + '</div></div>' +
+      '<div class="c-xa" aria-hidden="true">' + xi.map(function (p, m) { return '<span style="left:' + (x(p) / W * 100).toFixed(2) + '%' + (m === 0 ? ';transform:none' : m === xi.length - 1 ? ';transform:translateX(-100%)' : '') + '">' + esc(labels[p]) + '</span>'; }).join('') + '</div>' +
+      '<div class="c-lg">' + (SH ? '<span>Share of the ' + d.count + ' names on this list; names not on it, and channels the panel doesn’t see, aren’t counted.' + (d.late && d.late.length ? ' Counted as 0% before their first ' + (wk ? 'week' : 'month') + ' with spend: ' + esc(d.late.join(', ')) + '.' : '') + '</span>' : '<span>' + sw('#545454', '1 4', 1.5) + 'Median of the ' + have.length + ' names</span>') +
+      (off.length ? '<span>Pinned to the edge: ' + esc(off.join('; ')) + '</span>' : '') +
+      (setter ? '<span style="color:var(--text-2)">' + esc(setter) + ' sets the scale; turn it off to see the others closer.</span>' : '') + '</div></div>';
+
+    var rows = on.filter(function (nm) { return S[nm][idx] != null; }).map(function (nm) { return { nm: nm, v: S[nm][idx] }; }).sort(function (a, b) { return b.v - a.v; });
+    var first = function (nm) { for (var q = 0; q < n; q++) if (S[nm][q] != null) return q; return null; };
+    var gap = function (v, nm) {
+      if (SH) { var f = first(nm); if (f == null || f === idx) return ''; var dv = Math.round((v - S[nm][f]) * 10) / 10; return sign(dv) + Math.abs(dv).toFixed(1) + ' pts'; }
+      return median[idx] == null ? '' : sign(v - median[idx]) + Math.abs(v - median[idx]).toFixed(0) + ' pts'; };
+    var f0 = null; on.forEach(function (nm) { var f = first(nm); if (f != null && (f0 == null || f < f0)) f0 = f; });
+    h += '<div class="c-rd" aria-live="polite"><div><span class="eyebrow">' + (cmp.hover != null ? 'At the hovered ' : 'Latest ') + (wk ? 'week' : 'month') + '</span>' +
+      '<div class="c-pd">' + (n ? (four ? '4 weeks to ' : wk ? 'Week of ' : '') + esc(labels[idx]) : '—') + '</div></div>' +
+      '<div class="c-rt"><span class="h">Name</span><span class="h r">' + (SH ? 'Share' : 'YoY') + '</span><span class="h r">' + (SH ? 'Since ' + esc(f0 == null ? '' : labels[f0]) : 'vs median') + '</span>' +
+      rows.map(function (r) {
+        return '<span class="nm"><i class="c-dot" style="background:' + col(r.nm) + '"></i><b>' + esc(r.nm) + '</b></span><span class="r v">' + pc(r.v) + '</span><span class="r g">' + gap(r.v, r.nm) + '</span>';
+      }).join('') +
+      (SH ? '<span class="nm md">These ' + rows.length + ' together</span><span class="r v md">' + pc(rows.reduce(function (a, r) { return a + r.v; }, 0)) + '</span><span class="md"></span></div>'
+          : '<span class="nm md">' + sw('#545454', '1 4', 1.5, 18) + 'Median</span><span class="r v md">' + pc(median[idx]) + '</span><span class="md"></span></div>') +
+      '<span class="c-sub" style="font-size:12px">Hover the chart to read any ' + (wk ? 'week' : 'month') + '; hover a name to bring its line forward.</span></div></div>';
+    if (SH) h += '<p class="c-ft">Shares are worked out against every name on the list, so turning a name off the chart doesn’t change anyone’s share. Up to ' + CMP_MAX + ' at once, so every line keeps its own color.</p>';
+    else h += '<p class="c-ft">Each line is the name’s own YoY, not its gap to its control, so lines read against each other and the median directly. Up to ' + CMP_MAX + ' at once, so every line keeps its own color.</p>';
+    box.innerHTML = h;
+  }
+
+  function cmpClick(e) {
+    var b = e.target.closest('#wl-cmp button');
+    if (!b) return false;
+    if (b.hasAttribute('data-cmode')) {
+      cmp.mode = b.getAttribute('data-cmode'); cmp.hover = null;
+      if (cmp.mode === 'share' && !SHARE_METS.some(function (c) { return c.key === cmp.metric; })) cmp.metric = SHARE_METS[0].key;
+    }
+    else if (b.hasAttribute('data-cm')) { cmp.metric = b.getAttribute('data-cm'); cmp.hover = null; }
+    else if (b.hasAttribute('data-cg')) { cmp.gran = b.getAttribute('data-cg'); cmp.hover = null; }
+    else if (b.hasAttribute('data-cr')) cmpSelect(cmpDefaults());
+    else if (b.hasAttribute('data-cc')) cmpSelect([]);
+    else if (b.hasAttribute('data-cb')) {
+      var nm = b.getAttribute('data-cb');
+      if (cmp.on.indexOf(nm) >= 0) { cmp.on = cmp.on.filter(function (v) { return v !== nm; }); delete cmp.slot[nm]; cmp.alert = ''; }
+      else if (cmp.on.length >= CMP_MAX) cmp.alert = CMP_MAX + ' lines at a time. Turn one off to add ' + nm + '.';
+      else {
+        var used = cmp.on.map(function (v) { return cmp.slot[v]; });
+        for (var s = 0; s < CMP_MAX; s++) if (used.indexOf(s) < 0) break;
+        cmp.slot[nm] = s; cmp.on = cmp.on.concat([nm]); cmp.alert = '';
+      }
+    }
+    renderCompare();
+    return true;
+  }
+
+  function cmpMove(e) {
+    var box = document.getElementById('wl-cmp');
+    if (!box) return;
+    var was = cmp.hover + '|' + cmp.focus;
+    if (!box.contains(e.target)) { cmp.hover = null; cmp.focus = null; }
+    else {
+      var p = e.target.closest('.c-plot');
+      if (p) {
+        var n = cmpData().labels.length, r = p.getBoundingClientRect();
+        cmp.hover = n < 2 ? null : Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1))));
+        cmp.focus = null;
+      } else {
+        var b = e.target.closest('[data-cb]');
+        cmp.hover = null; cmp.focus = b ? b.getAttribute('data-cb') : null;
+      }
+    }
+    if (was !== cmp.hover + '|' + cmp.focus) renderCompare();
+  }
+
+  function render() {
+    var thr = state.thr, watch = Math.round((thr - (D.meta.watchGap != null ? D.meta.watchGap : 0.5)) * 10) / 10;
+    var rows = computeRows(thr);
+    var m = D.meta;
+    var html = '';
+    // v1.11 header: one title, the period line under it, the data date at the right.
+    html += '<header><div class="titles"><h1>' + esc(m.title) + '</h1>' + (m.subtitle ? '<span class="sub">' + esc(m.subtitle) + '</span>' : '') + '</div>' +
+      '<div class="tools">' + (m.illustrative ? '<span class="tag-illustrative">Illustrative values</span>' : '') +
+      (m.fill ? '<span class="asof">Data to ' + esc(m.fill) + '</span>' : '') + '</div></header>';
+
+    if (m.warning) html += '<div style="margin:0 0 12px;padding:10px 14px;border-left:3px solid #C8102E;background:#FDF0F1;border-radius:6px;font-size:13px;line-height:1.45;color:#2B2B2B"><b>Data note · </b>' + esc(m.warning) + '</div>';
+    // v1.12: Compare sits under the header (and the Data note), above the list; renderCompare() fills it
+    if (CMP_SHOW) html += '<section class="cmp" id="wl-cmp" aria-labelledby="cmp-title"></section>';
+
+    // Column bands (a dataset per band) sit over the metric columns only, and only when one has a label.
+    var metricBands = (function () { var out = [], s = 0; for (var i = 0; i < GROUPS.length && s < cols.length; i++) { out.push(GROUPS[i]); s += GROUPS[i].span; } return s === cols.length ? out : null; })();
+    var showBand = !!metricBands && metricBands.some(function (g) { return g.label; });
+
+    // v1.11: 5–6 metrics get narrower columns (W) so the list fits a 1440px window; 1–4 keep the mocked widths.
+    var dense = cols.length >= 5;
+    var W = dense ? { status: 124, metric: 92, trend: 160, tail: 128, base: 760 } : { status: 132, metric: 108, trend: 180, tail: 150, base: 880 };
+    html += '<div class="card"><table' + (dense ? ' class="dense"' : '') + ' style="min-width:' + (W.base + cols.length * W.metric) + 'px"><thead>' +
+      (showBand ? '<tr class="grp"><th colspan="2"></th>' + metricBands.map(function (g) { return '<th colspan="' + g.span + '"><span>' + (esc(g.label) || '&#160;') + '</span></th>'; }).join('') + '<th colspan="3"></th></tr>' : '') +
+      '<tr class="hd"><th class="l" style="width:' + W.status + 'px">Status</th><th class="l">Name · largest <span style="text-transform:none">σ</span> first</th>' +
+      cols.map(function (c) { return '<th class="hwrap" style="width:' + W.metric + 'px">' + esc(c.header) + '</th>'; }).join('') +
+      '<th class="l">Read</th><th class="l hwrap" style="width:' + W.trend + 'px">' + esc(D.columns.trend.header) + '</th><th class="hwrap" style="width:' + W.tail + 'px">' + esc(D.columns.tail.header) + '</th></tr></thead><tbody>';
+
+    // One list, sorted by largest σ. Dashed rules mark where it crosses the flag line and the edging line.
+    var nFlag = rows.filter(function (x) { return x.status === 'flag'; }).length;
+    var nWatchUp = rows.filter(function (x) { return x.status === 'flag' || x.status === 'watch'; }).length;
+    var cut = function (label, color) { return '<tr class="cut"><td colspan="' + NC + '"><div><span style="border-color:' + color + '"></span><b style="color:' + color + '">' + label + '</b></div></td></tr>'; };
+    rows.forEach(function (x, idx) {
+      if (idx === nFlag && nFlag > 0 && nFlag < rows.length) html += cut('±' + thr.toFixed(1) + '<span style="text-transform:none">σ</span> flag line', P.dnDot);
+      if (idx === nWatchUp && nWatchUp > 0 && nWatchUp < rows.length && nWatchUp !== nFlag) html += cut('±' + watch.toFixed(1) + '<span style="text-transform:none">σ</span> edging line', '#7D7D7D');
+      var r = x.r, open = state.open === x.i;
+      html += '<tr class="row' + (open ? ' open' : '') + '" data-row="' + x.i + '">' +
+        '<td class="l">' + statusCell(x) + '</td>' +
+        '<td class="l"><div class="name"><button type="button" class="namebtn" aria-expanded="' + open + '"><span class="chev" aria-hidden="true">›</span>' + esc(r.name) + '</button>' +
+        (r.tag ? '<span class="tk">' + esc(r.tag) + '</span>' : '') + '</div></td>' +
+        cols.map(function (c) { return metricCell(r, c, thr, watch); }).join('') +
+        '<td class="l"><span class="note">' + esc(r.note || '') + '</span></td>' +
+        trendCell(x, thr) + tailCell(r) + '</tr>';
+      if (open) html += detailRow(x, thr);
+    });
+    html += '</tbody></table></div>';
+
+    // v1.11 footer: the flag-line chips, the shading legend, one line on reading σ, the source.
+    html += '<footer>' +
+      '<div class="seg" role="group" aria-label="Flag a name when a signal moves beyond this many σ from its normal range" title="' + esc(m.sigmaDefinition || 'Distance from the name’s normal range') + '"><span>Flag beyond</span>' +
+      (D.meta.thresholds || [1.5, 2, 2.5]).map(function (v) { return '<button type="button" class="chip" data-thr="' + v + '" aria-pressed="' + (thr === v) + '">±' + v.toFixed(1) + 'σ</button>'; }).join('') +
+      '<span class="hint">Changes the flag line used for status and shading</span></div>' +
+      '<div class="legend">' +
+      '<span><span class="sw" style="background:' + P.dnFill + '"></span>Below normal, beyond ±' + thr.toFixed(1) + 'σ</span>' +
+      '<span><span class="sw" style="background:' + LIGHT.dn + '"></span>Edging down, past ±' + watch.toFixed(1) + 'σ</span>' +
+      '<span><span class="sw" style="background:' + LIGHT.up + '"></span>Edging up</span>' +
+      '<span><span class="sw" style="background:' + P.upFill + '"></span>Above normal, beyond ±' + thr.toFixed(1) + 'σ</span></div>' +
+      '<p class="how">Status takes each name’s largest σ across its metrics; the dashed rules mark where the list crosses the flag and edging lines. Shading follows σ, not the sign of the value: σ measures distance from the name’s normal range, so a positive YoY can shade red when its control grew faster.</p>' +
+      '<div class="src">' + esc(m.source) + '</div></footer>';
+    html += '<section class="methods" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#2B2B2B">' +
+      '<button type="button" class="chip sm" data-methods="1" aria-expanded="' + state.methods + '">' + (state.methods ? '▴' : '▾') + ' Sources &amp; methods</button>' +
+      (state.methods ? '<div style="margin-top:12px;display:grid;gap:10px">' +
+        '<p style="margin:0"><b>How to read σ.</b> σ = ' + esc((m.sigmaDefinition || 'distance from the name’s normal range').replace(/^σ\s*=\s*/, '')) + '. The page uses two lines. The flag line is the one you pick at the bottom (±' + thr.toFixed(1) + 'σ); a value is filled past it and the name is marked Flag. The edging line sits ' + (D.meta.watchGap != null ? D.meta.watchGap : 0.5) + 'σ inside it (±' + watch.toFixed(1) + 'σ); a value past it is tinted and the name is marked Edging. Hover a value for its σ.</p>' +
+        (m.note ? '<p style="margin:0"><b>Method notes.</b> ' + esc(m.note) + '</p>' : '') +
+        '<p style="margin:0"><b>Source.</b> ' + esc((m.source || '').replace(/^■\s*/, '')) + '</p>' +
+      '</div>' : '') + '</section>';
+
+    document.getElementById('app').innerHTML = html;
+    renderCompare();
+  }
+
+  // Hover a bar in an expanded row: show that period's value and its σ.
+  var tipEl = document.createElement('div');
+  tipEl.className = 'wl-tip';
+  tipEl.setAttribute('role', 'tooltip');
+  document.body.appendChild(tipEl);
+  document.getElementById('app').addEventListener('mousemove', function (e) {
+    var t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tipEl.style.opacity = 0; return; }
+    tipEl.textContent = t.getAttribute('data-tip');
+    var x = Math.min(e.clientX + 14, window.innerWidth - tipEl.offsetWidth - 8);
+    tipEl.style.left = x + 'px';
+    tipEl.style.top = (e.clientY - 36) + 'px';
+    tipEl.style.opacity = 1;
+  });
+  document.getElementById('app').addEventListener('mouseleave', function () { tipEl.style.opacity = 0; });
+  document.getElementById('app').addEventListener('mousemove', cmpMove);
+  document.getElementById('app').addEventListener('mouseleave', function () { if (cmp.hover != null || cmp.focus) { cmp.hover = null; cmp.focus = null; renderCompare(); } });
+
+  // v1.14 Deep dive buttons: handled before the page's own click handler, so they never toggle the row or re-render
+  document.getElementById('app').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ddcopy],[data-ddshow]'); if (!b) return;
+    e.stopPropagation();
+    var box = b.closest('.dd'), pre = box.querySelector('pre'), said = box.querySelector('.copied');
+    if (b.hasAttribute('data-ddshow')) {
+      pre.hidden = !pre.hidden; b.setAttribute('aria-expanded', String(!pre.hidden));
+      b.textContent = (pre.hidden ? '▾ See' : '▴ Hide') + ' the prompt'; return;
+    }
+    var fail = function () { pre.hidden = false; said.textContent = 'Select the prompt below and copy it.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(function () { said.textContent = 'Copied. Paste it into Claude to start the report.'; }, fail);
+    else fail();
+  }, true);
+  document.getElementById('app').addEventListener('click', function (e) {
+    if (cmpClick(e)) return;
+    var t = e.target.closest('[data-thr],[data-gran],[data-brand],[data-more],[data-methods],tr.row');
+    if (!t) return;
+    if (t.hasAttribute('data-thr')) state.thr = parseFloat(t.getAttribute('data-thr'));
+    else if (t.hasAttribute('data-gran')) state.gran = t.getAttribute('data-gran');
+    else if (t.hasAttribute('data-more')) state.more = !state.more;
+    else if (t.hasAttribute('data-methods')) state.methods = !state.methods;
+    else if (t.hasAttribute('data-brand')) state.brand = parseInt(t.getAttribute('data-brand'), 10);
+    else { var i = parseInt(t.getAttribute('data-row'), 10); state.open = state.open === i ? null : i; state.brand = -1; state.more = false; }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -92,8 +92,9 @@ absorbed a shock that hit every brand.
 `table_max_date` marks the last row present, **not the last period filled**.
 
 Pull an aggregate on the **same topic** as the subject and check both its YoY *and its raw level*. Fill
-lag depresses the level; a real slowdown need not. For card, `626` does not execute on the country
-entity but **does** execute on a **category entity** — resolve the subject's own category with
+lag depresses the level; a real slowdown need not. For card, use the subject's own **category entity**
+(`626` also runs on the country entity at `location_resolution: "us"`, but the national total is not the
+same topic): resolve the subject's own category with
 `search_entities`, representation `category`. *(Restaurants is 251 and Fast Casual 110, if the subject is
 in that vertical.)* Do not reach for a different topic: a By-Generation control produced a false fill-lag call on
 the pilot because that subset fills differently from the core panel.

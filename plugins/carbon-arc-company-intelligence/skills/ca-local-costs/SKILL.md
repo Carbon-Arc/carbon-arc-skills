@@ -3,14 +3,15 @@ name: ca-local-costs
 description: "Use this skill when a small or regional business wants to know whether its cost pressure is local or happening everywhere: what businesses in its industry pay in its metro area against the state and the country, whether wage growth is speeding up or easing, and how the prices of its main inputs are moving. It reads payroll-based wages located at the employer, plus input-price series. It does not see the business's own payroll or costs. For a full report, use this package's SMB category report."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Local costs: is my cost pressure local, or everywhere?
 
 Invoke **`ca-core`** first and follow it throughout. The subject is a small business in its markets, so
-the setup is **`ca-core/references/setup-category.md`**. Read **`ca-core/references/instruments/panel-notes.md`**
-(SMB Workforce) before pulling. This file is the run order.
+the setup is **`ca-core/references/setup-category.md`**. Read **`carbonarc-mcp`'s
+`references/datasets/smb-workforce.md`** before pulling: it holds the insights, the traps and the
+geography test. This file is the run order.
 
 ---
 
@@ -36,13 +37,18 @@ businesses in the owner's market. It is the one local, business-side signal in t
 
 ## Run order
 
-**1. Industry wages by metro area.** SMB Workforce average net salary by industry (the industry-level
-topic) for the business's metro area, its state and the US, monthly or quarterly, three years. **Metro
-grain is the floor for a narrow industry**; a city or ZIP cell usually does not survive. Where the
-industry is too thin even at metro grain, use the all-industry wage for the metro area and say so.
+**1. Industry wages by place.** SMB Workforce average net salary by industry (the by-industry topic,
+with the industry's category as the entity) for the business's state and the US, quarterly, three years,
+in the notes' pull shape: list the grouping filters with `get_filter_options` first, fix
+`employee_type: ["Full Time"]`, split `active_worker` into both rows, pull the by-industry worker count
+(232347) on the same filters, and weight the two rows by workers (notes, trap 3).
+**Add the metro area only if it passes the geography test** in the notes; a city or ZIP cell does not
+survive. Where the metro industry series fails, read the state, or the all-industry wage for the metro
+area if that passes, and say so in one clause.
 
-**2. Growth, not just level.** Year-over-year wage growth for each geography, same months each year.
-**Exclude December or compare it only with December**: it carries a year-end true-up.
+**2. Growth, not just level.** Year-over-year wage growth for each geography, same quarters each year,
+within one industry. Leave out November and December, or compare them only with the same months a year
+earlier (notes, trap 2). A default-average or active-only series is not wage growth (notes, trap 3).
 
 **3. Input prices.** For each main input, the Commodity Metrics series where it exists; it is country-level
 and specialized in food and agricultural goods, so probe each commodity before promising it. Fill the rest
@@ -58,10 +64,11 @@ business may have no Carbon Arc input series at all; say so in one line and use 
 
 ## Gates that bite here
 
-- **Never publish worker counts or employer counts from the payroll panel.** They move with the panel's own
-  growth. Wages survive because growth cancels in an average (`panel-notes.md`).
-- **Say which wage it is**: average net salary is after withholding, not gross, and not the employer's
-  loaded cost. Never call it "labor cost".
+- **Never publish a worker count level, employment or employer counts from the payroll panel**; the count
+  pulled for weights is not a finding (notes, trap 1).
+- **Say which wage it is**: which workers (full-time net pay, weighted across current and former workers,
+  in the base case), after withholding; never "labor cost" (notes,
+  traps 3 and 5).
 - **Never divide a wage into anything from another dataset** (`ca-core` gate 10): no wage-to-sales ratios.
 - **Volume gate**: a metro-industry cell with a handful of workers is not a market wage; print the basis.
 

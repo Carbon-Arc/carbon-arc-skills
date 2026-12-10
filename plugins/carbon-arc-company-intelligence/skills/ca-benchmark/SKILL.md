@@ -3,7 +3,7 @@ name: ca-benchmark
 description: "Use this skill when someone wants to know whether a consumer brand's move is its own or the whole category's: who is winning or losing share, how it compares with named rivals, and whether it is selling less or selling cheaper, even if they only ask why their numbers are down. It reads the brand's demand against named competitors, split into transactions and average ticket. For what drove one fiscal quarter of a listed company, use equity-quarter. When the category itself is the subject, or the business does not appear in the data by name, use ca-category. For a full report, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Benchmark — is this us or the category?
@@ -47,8 +47,8 @@ competitive set better than any enumeration.
 - Monthly for the four-to-six brands that will carry the lead chart, from 24 months before the window.
 - Quarterly or half-yearly for the full ranked set.
 - **The transaction-method split and the result-set cap both bite here.** Both are MCP mechanics rather
-  than benchmark mechanics, so they live in `carbonarc-mcp/references/data-state.md` (the transaction-method
-  split) and `carbonarc-mcp/references/pull-sizing.md` (the result-set cap). Read both before this pull:
+  than benchmark mechanics, so they live in `carbonarc-mcp/references/datasets/card-panel.md` (the transaction-method
+  split, traps 1 and 2) and `carbonarc-mcp/references/pull-sizing.md` (the result-set cap). Read both before this pull:
   getting either wrong doubles a ticket or replaces a table with prose.
 
 **3. Category baseline.** The same insight on a **category entity** (`representation: "category"`),

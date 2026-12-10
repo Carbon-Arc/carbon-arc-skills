@@ -3,7 +3,7 @@ name: company-insights-report
 description: "Use this skill when someone wants to know where a company stands against its competitors: who is winning share, where its customers also spend, which customers it is losing, whether it keeps the customers it wins, what an event did, and who is winning and why. It builds one report covering all six, for the company's own strategy or analytics team, including a private or regional company that appears in the data by name. Use it for 'build a report', 'starter report' or 'what does the data say about us' on a company, even if they don't mention competitors, and when handed over from carbon-arc-onboarding. Not for what a listed company's quarter is tracking at or will report: that is company-earnings-preview. Not for how the category and local markets around a small or regional business are doing: that is smb-category-report."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Starter report
@@ -69,6 +69,39 @@ A question about the company's local markets or its local costs is outside this 
 once, in the Gate 1 scope line, and keep the rest of the run.
 
 Once the report is chosen it is not revisited in the run. A user who wants two reports gets two runs.
+
+### Arriving from a watchlist
+
+A prompt from a watchlist's deep dive (`company-watchlist`: it names a `watchlist.json` and, for a flagged
+name, an inflection) asks for this report on that name. Skip the routing question. First read the named
+`watchlist.json` (free): the name's id and node, its sales dataset, the list's other names, the control
+and the events. Then run the standard report with these changes; the gates are unchanged.
+
+- **Phase 0**: start from the watchlist's node and sales dataset, and still run the probe, subject and peers
+  together.
+- **Reuse the watchlist's series** for the sales reads it already holds (the list's weekly and monthly card
+  pulls): refresh them with the watchlist's own `plan` at Gate 2, as a repeat run does, and read them from
+  its folder, so the report reads the flag on the numbers that raised it. Pull fresh only what the watchlist
+  does not hold (states, generations, shared customers, retention). *(First deep dive, Dec 2026: the refresh
+  was 10 calls against about 70 for a fresh weekly history, and its revision log showed the late weeks were
+  still filling.)*
+- **The prompt says how much of the flag is the control.** When it says to test the set (the control is a
+  quarter or more of the gap, shares half or more of the name's own move, or outran it), the run tests the set
+  as well as the name before Gate 4: whether the other names moved the same way or are still filling in, and
+  where the name's own change is concentrated (a state, a channel). *(First deep dive: half the gap was the other chains
+  slowing, and most of the rest was one state.)*
+- **Phase 2**: the list's other names (in the name's `group`, when it has one) are the declared competitors.
+  When the name is not the reader's own company (`own` in the file), the reader's company is one of them,
+  and the tabs ask about the name ("Where else do <name>'s customers spend?"), not "us".
+- **Anchored on the inflection** (a flagged name): Phase 1a item 3 searches the prompt's weeks and the same
+  weeks a year earlier first, across the five families. The events already in the file are candidates, and
+  each still needs a source. Gate 1 opens with the inflection as given (the metric, its σ, when it crossed
+  and began) and the candidate events, and the user confirms the anchor event or events with the peers.
+  `ca-events` measures them, and its tab comes first after the Summary. The Summary opens on the inflection
+  and what the events did. When no event is found, or none moves the series, the events tab says so in one
+  plain sentence, and the Summary reads the inflection through the benchmark instead: whether the move is
+  the name's own or the category's, and whether it is fewer purchases or smaller ones.
+- A Data note in the prompt (the latest weeks still filling) carries into Gate 1 and the Method tab.
 
 ---
 

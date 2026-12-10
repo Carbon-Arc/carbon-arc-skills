@@ -3,7 +3,7 @@ name: smb-category-report
 description: "Use this skill when a small or regional business (a store, dealer, contractor or local chain) wants to know how its category and the markets around it are doing: whether its softness is category-wide or lost share, whether the shopper behind the category is getting stronger or weaker, how the market around it is doing, whether its cost pressure is local, and what a dated event or promotion did. It builds one report for the business's own leadership, for a business that does not appear in the data by name; one the data can see gets company-insights-report. Not for where a named company stands against its competitors: that is company-insights-report. Not for what a listed company's quarter is tracking at: that is company-earnings-preview."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # SMB category and market report
@@ -173,7 +173,7 @@ context.
 
 1. **Invoke the module.** It opens by invoking `ca-core`, already loaded, so that is a no-op.
 2. **Read every file its opening lines and "Before anything" name**, including the instrument files and
-   `instruments/panel-notes.md` for every panel it uses.
+   the `carbonarc-mcp` notes file for every listed dataset it uses (`references/dataset-notes.md`).
 3. **Write its Gate 2 rows** from its run order, filling **Method from** with the step or file section
    each row comes from.
 4. Next module.

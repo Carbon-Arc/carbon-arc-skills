@@ -2,19 +2,19 @@
 
 Read by `carbon-arc-onboarding` when the subject is a place or a venue.
 
-**Data examples for the opening line:** card transactions, foot traffic, building permits, resale ticket
-markets. Include one from far outside their world (healthcare claims, say).
+**Data examples for the opening line:** card transactions, foot traffic, vehicle registrations, small-business
+payroll, resale ticket markets. Include one from far outside their world (healthcare claims, say).
 
 ## Which report
 
 | They are asking about | Report | Say |
 |---|---|---|
-| A metro area, city, town or region: how its economy is doing against places like it, or what a dated shock did to it (a storm, a plant closure, a major opening such as a new arena) | **`location-report`** | Place |
+| A metro area, city, town or region: how healthy its consumer and economy are against places like it, optionally with what a dated shock did to it (a storm, a plant closure, a major opening such as a new arena) | **`location-report`** | Place |
 | A venue: how its ticket market is doing against similar venues, which shows and games drive it, whether its events reach the blocks around it, who its crowds also buy for | **`venue-report`** | Venue |
 
-Most answers settle it, and who they are usually does too: an economic development office, a chamber of
-commerce, a tourism authority, a city or county economist, or a market research team asking about a place
-gets Place; the team that runs, books or owns a venue gets Venue.
+Most answers settle it, and who they are usually does too: a real estate analyst, an investor or lender's
+market team, an economic development office, a tourism authority or a market research team asking about a
+place gets Place; the team that runs, books or owns a venue gets Venue.
 
 **One case does not settle itself: a place asking about a venue in it** ("is the new arena good for our
 town?"). Ask once (this is the one question this plugin allows):
@@ -33,27 +33,32 @@ written; nothing more.
 
 **Framing:**
 
-> You know your place better than any panel, and you already hold its official figures. What this adds is
-> how your place moves against places like it, month by month, and what a dated shock actually did. The
-> place report answers four questions:
+> You know your market's rents, vacancies and pipeline better than any panel. What this adds is how the
+> consumer behind it is doing against markets like it: what residents spend and on what, whether they are
+> trading down, where people still show up, and whether paychecks are keeping up. The market report answers
+> six questions:
 
 **Questions:**
 
-> 1. How are the people who live here spending?
-> 2. What are they spending more and less on?
-> 3. Are people coming to the places here?
-> 4. How much is being built or repaired, and is it more than usual?
+> 1. Is the consumer here keeping pace with comparable markets?
+> 2. What do residents spend more and less on?
+> 3. Are residents trading down?
+> 4. Are people still coming to the places here (stores, restaurants, hotels, for example), and which districts draw them?
+> 5. Are residents still making big purchases?
+> 6. Are paychecks at the businesses here keeping up?
+>
+> If a dated event matters to you (a storm, a plant closure, a big opening), I can read what it did too.
 
 **On what the data is:**
 
-> **On what the data is:** these are panels — large samples of real behavior, not a census, read from two
-> sides: what residents spend, wherever they spend it, and what happens at the locations here, visitors
-> included. Card data sees where a cardholder lives, so what visitors spend here is out of reach; where
+> **On what the data is:** these are panels — large samples of real behavior, not a census, read from three
+> sides: what residents spend, wherever they spend it; what happens at the locations here, visitors
+> included; and pay at the small and mid-sized businesses located here. Card data sees where a cardholder lives, so what visitors spend here is out of reach; where
 > that matters, I use published figures.
 
 **Start line:**
 
-> The best place to start is a single report on [the place] covering all four questions. It takes one
+> The best place to start is a single report on [the place] covering all six questions. It takes one
 > run, and it shows you which of them are worth coming back to. Heads up: a full report takes about
 > 30–40 minutes to build.
 

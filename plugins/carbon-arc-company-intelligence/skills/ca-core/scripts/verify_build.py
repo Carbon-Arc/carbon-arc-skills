@@ -8,12 +8,12 @@ carrying a pre-rebrand color looks deliberate.
 
 Checks
   fonts_inlined      every @font-face src is a data: URI; the three open-license faces
-                     (Hanken Grotesk, DM Mono, Doto) are present; no licensed brand face
+                     (Hanken Grotesk, DM Mono, Doto; Doto not in the Light format) are present; no licensed brand face
                      (26A1 Marund, MD Thermochrome) is embedded
   no_external_refs   no <script src>, <link href>, <img src> or url() pointing off-document
   no_legacy_palette  every hex in the document is in the v2 rebrand palette
   size_sane          the file is large enough to actually contain its fonts
-  chart_sources      every chart card (an element with id="ch-…") carries a ■/▲/◆ source
+  chart_sources      every chart card (an element with id="ch-…", or "c_…" on a Light page) carries a ■/▲/◆ source
                      chip, and every ■ chip starts with a Carbon Arc dataset name from
                      datasets.txt, not a nickname such as "Card panel"
   ai_disclaimer      the AI disclaimer appears word for word, after the last "Sources & method"
@@ -70,6 +70,19 @@ PALETTE = {
     "ff8d51": "Orange ramp tint",
     "cc5a1e": "Orange ramp shade",
     "994416": "Orange ramp shade",
+    # Retention triangle (charts.js `triangle`): its sequential scale runs dark brown to Orange 500 through these
+    # three stops. Missing here until Dec 2026, so every report with a retention triangle failed this gate.
+    "3a2c24": "Retention triangle, low end",
+    "7a3e1e": "Retention triangle, middle",
+    "e8682a": "Retention triangle, high end",
+    # Light format (carbon-arc-report-v2/light/FORMAT.md): gain and loss step to the darker
+    # members of the same families, because Emerald and Yellow 500 fail contrast on white.
+    "e0e0e0": "Light format: gridlines and table row rules",
+    "ffe3d3": "Orange 100, low end of a subject ramp (Light format)",
+    "248600": "Evergreen 500, gain marks (Light format)",
+    "1d6b00": "Evergreen 600, gain text (Light format)",
+    "a58900": "Gold 500, loss marks (Light format)",
+    "846e00": "Gold 600, loss text (Light format)",
 }
 
 
@@ -77,6 +90,10 @@ HERE = pathlib.Path(__file__).parent
 CHIP = re.compile(r"<span[^>]*border-radius:\s*100px[^>]*>\s*([■▲◆][^<]*)</span>", re.I)
 # 24px is a standard chart card; 32px is the Brief's headline hero card (carbon-arc-report.md §7).
 CARD = re.compile(r"background:\s*#323232[^>]*border-radius:\s*(24|32)px|border-radius:\s*(24|32)px[^>]*background:\s*#323232", re.I)
+# Light format: White 100 cards, mounts named c_… or ch-…, and the source as a ■ line under a hairline.
+LIGHT_MARK = re.compile(r"""<meta[^>]+name=['"]ca-format['"][^>]+content=['"]light['"]""", re.I)
+CARD_LIGHT = re.compile(r"background:\s*#FFFFFF[^>]*border-radius:\s*24px|border-radius:\s*24px[^>]*background:\s*#FFFFFF", re.I)
+CHIP_LIGHT = re.compile(r"border-top:\s*0\.5px[^>]*>\s*<span[^>]*>\s*([■▲◆])\s*</span>\s*([^<]+)", re.I)
 
 
 def _norm(t):
@@ -89,16 +106,27 @@ def load_datasets(extra):
     return [_norm(n) for n in names + list(extra)]
 
 
-def chart_sources(doc, datasets):
+def chart_sources(doc, datasets, light=False):
     """Return (fails, note). Cards and chips are static markup in report-v2; charts mount later."""
     fails = []
-    starts = [m.start() for m in CARD.finditer(doc)]
-    chips = [(m.start(), m.group(1).strip()) for m in CHIP.finditer(doc)]
-    mounts = [(m.start(), m.group(1)) for m in re.finditer(r'id="(ch-[^"]+)"', doc)]
+    if light:
+        starts = [m.start() for m in CARD_LIGHT.finditer(doc)]
+        chips = [(m.start(), (m.group(1) + " " + m.group(2)).strip()) for m in CHIP_LIGHT.finditer(doc)]
+        mounts = [(m.start(), m.group(1)) for m in re.finditer(r'id="((?:ch-|c_)[^"]+)"', doc)]
+    else:
+        starts = [m.start() for m in CARD.finditer(doc)]
+        chips = [(m.start(), m.group(1).strip()) for m in CHIP.finditer(doc)]
+        mounts = [(m.start(), m.group(1)) for m in re.finditer(r'id="(ch-[^"]+)"', doc)]
     missing = []
     for pos, mid in mounts:
         card = max([s for s in starts if s < pos], default=None)
-        if card is None or not any(card < c < pos for c, _ in chips):
+        if light:
+            # The Light source line sits under the mount, before the next card opens.
+            nxt = min([s for s in starts if s > pos], default=len(doc))
+            ok = card is not None and any(pos < c < nxt for c, _ in chips)
+        else:
+            ok = card is not None and any(card < c < pos for c, _ in chips)
+        if not ok:
             missing.append(mid)
     if missing:
         fails.append(("chart_sources",
@@ -148,6 +176,9 @@ def inpage_links(doc):
 def checks(path, allow, datasets=()):
     doc = pathlib.Path(path).read_text(encoding="utf-8")
     fails, notes = [], []
+    light = bool(LIGHT_MARK.search(doc))
+    # The Light format has no display word, so it ships without Doto.
+    faces = tuple(f for f in EXPECTED_FACES if not (light and f == "Doto"))
 
     # --- fonts_inlined -----------------------------------------------------
     n_data = len(re.findall(r"data:font/woff2;base64", doc))
@@ -160,17 +191,17 @@ def checks(path, allow, datasets=()):
     else:
         families = re.findall(r"@font-face\s*\{[^}]*?font-family:\s*['\"]([^'\"]+)['\"]", doc, re.S | re.I)
         licensed = sorted({f for f in families if LICENSED_FACES.search(f)})
-        missing = [f for f in EXPECTED_FACES if f not in families]
+        missing = [f for f in faces if f not in families]
         if licensed:
             fails.append(("fonts_inlined",
                           f"licensed brand face embedded: {', '.join(licensed)}. It may not be handed to a "
                           "client; use Hanken Grotesk / DM Mono / Doto (carbon-arc-report-v2/assets/fonts.css)."))
-        elif missing or n_data < len(EXPECTED_FACES):
+        elif missing or n_data < len(faces):
             fails.append(("fonts_inlined",
                           f"{n_data} base64 font payloads; missing {', '.join(missing) or 'a payload'}. "
                           "A missing face falls back silently."))
         else:
-            notes.append(f"fonts_inlined     {n_data} faces embedded ({', '.join(EXPECTED_FACES)})")
+            notes.append(f"fonts_inlined     {n_data} faces embedded ({', '.join(faces)})")
 
     # --- no_external_refs --------------------------------------------------
     ext = []
@@ -220,7 +251,7 @@ def checks(path, allow, datasets=()):
         notes.append(f"size_sane         {kb:.0f}KB")
 
     # --- chart_sources -----------------------------------------------------
-    f2, note = chart_sources(doc, datasets)
+    f2, note = chart_sources(doc, datasets, light)
     fails += f2
     if note:
         notes.append(note)
@@ -250,6 +281,12 @@ def checks(path, allow, datasets=()):
 
 
 def main(argv):
+    # --allow takes its list after "=" or as the next argument (the usage line documents the space form)
+    argv = list(argv)
+    for i, a in enumerate(argv):
+        if a == "--allow" and i + 1 < len(argv):
+            argv[i:i + 2] = ["--allow=" + argv[i + 1]]
+            break
     args = [a for a in argv if not a.startswith("--")]
     if not args:
         print("usage: verify_build.py <report.html> [--allow RRGGBB,RRGGBB] [--dataset=\"Name\"] [--quiet]")

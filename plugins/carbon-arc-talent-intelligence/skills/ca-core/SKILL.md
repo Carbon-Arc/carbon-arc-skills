@@ -3,7 +3,7 @@ name: ca-core
 description: "Use this skill only when another skill in this package says to invoke it. It holds the rules every Carbon Arc run shares: the run setup checklist, the reader, the evidence gates, the client-facing voice and the subject setups. Never start a user's request with it: for a report or a single read, use this package's onboarding, a report skill or the matching module."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # ca-core
@@ -57,7 +57,7 @@ and so on) are enough to list.
 
 If no entry skill named a reader (the user asked for one module directly): when `references/readers/`
 holds one file, that is the reader. When it holds more than one and the request itself makes the reader
-obvious ("we're Dutch Bros" is the company's own team; "ahead of their print" or "my position in" is an
+obvious ("we're <brand>" is the company's own team; "ahead of their print" or "my position in" is an
 investor), take that reader, say in one line which one you are writing for so the user can correct it,
 and read only that file. Otherwise ask the user one question before Phase 0, which of them the work is
 for, using each file's "Who the reader is" line (search for that line alone, never open the whole
@@ -74,7 +74,7 @@ the conversation so every later module can use them.
 
 **Version notice, once per conversation; it never blocks the run.** Fetch
 `https://raw.githubusercontent.com/Carbon-Arc/carbon-arc-skills/main/latest.json`. If
-`latest.json["carbon-arc-talent-intelligence"].version` is newer than 0.4.1, the installed version, tell the user
+`latest.json["carbon-arc-talent-intelligence"].version` is newer than 0.5.0, the installed version, tell the user
 in one line: "Carbon Arc Talent Intelligence vX.Y.Z is available: <zip url>. Installed from the marketplace? It updates
 on its own." If the fetch fails or the version is not newer, say nothing and continue.
 
@@ -202,7 +202,7 @@ every time, including for famous brands and famous artists. If a date will be a 
 
 ## 4. Evidence gates
 
-Rules below; the recipes that compute them are in `references/gating.md`. Six gates:
+Rules below; the recipes that compute them are in `references/gating.md`. The gates, 0 to 15:
 
 0. **Your subject's setup file may add gates.** They run before the ones below and bind the same way.
    The brand setup adds one for every cohort cut from the card panel (the debias).
@@ -371,6 +371,10 @@ CA=$(find ~/.claude/plugins -type d -path '*carbon-arc-talent-intelligence*/skil
 python3 "$CA/verify_report.py" <report>.html
 ```
 
+**If `$CA` comes back empty**, the plugin was loaded from somewhere other than `~/.claude/plugins` (a
+local folder or another app's install): set `CA` to the `ca-core/scripts` folder beside the skill files
+you are reading, and check it holds `verify_report.py` before running anything.
+
 **Do not write that path as a literal.** Three things break a hardcoded one, and all three fail quietly:
 the installed directory carries a sync suffix (`carbon-arc-talent-intelligence~g2`, not the manifest name); a
 deleted copy of the package sits under `.trash/` and an unscoped `find` reaches it first, so you verify
@@ -458,7 +462,7 @@ for it.
 
 ## 8. Build
 
-Deliverable is a single-file HTML Artifact on `carbon-arc-report-v2`, in one of two formats, fixed by
+Deliverable is a single-file HTML Artifact on `carbon-arc-report-v2`, in one of three formats, fixed by
 the run (`carbon-arc-report-v2`, "Pick the format first"):
 - **Full report** (an entry skill ran several modules) = the **Report**: Summary (written last) + one tab
   per module that found something publishable + any subject-angle tab Gate 1 approved (§9) + Sources & Method,
@@ -466,6 +470,10 @@ the run (`carbon-arc-report-v2`, "Pick the format first"):
 - **A module run on its own** = a **Brief**: one scrolling page that answers its one question, with the
   Method content in its collapsible Sources & method section. Never a one-tab report shell. An approved
   subject angle is a section after the module's answer.
+- **Light** (a full report on a light ground, one scroll): when the entry skill names it as its default,
+  or the reader asks for a light page (print, deck). Numbered sections take the place of tabs: each
+  section's header is the question, its answer opens with the claim, and the lede and KPI strip take the
+  place of the Summary tab. The page contract below applies to section headers as it does to tabs.
 
 Two failures that are silent and must be checked, not assumed:
 - A single-file Artifact must **base64 every font and SVG**. A build linking `./assets/` falls back to
@@ -513,7 +521,9 @@ draws a different crowd.)*
   the audience tab). It qualifies when the data or the reason behind it is particular to this subject.
 - **Can the data tell the thing apart?** The data must separate what the question is about. A card panel
   cannot tell a loyalty member from any other shopper, so "do members spend more?" fails; "did spend shift
-  in the months the program changed?" may pass. Say which series and what in it would show the answer.
+  in the months the program changed?" may pass. Say which series and what in it would show the answer. A share across groups the panel did
+  not sample in their real-world proportion fails this test even when the shares add to 100%: it shows the
+  panel's sources, not the market (health claims' plan types, for one; the dataset's notes say which).
 
 It can land in two places:
 - **Inside a module's tab**, when it deepens that module's question (a finer split, a second comparison,

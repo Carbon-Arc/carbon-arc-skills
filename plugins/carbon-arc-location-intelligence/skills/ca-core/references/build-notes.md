@@ -120,7 +120,7 @@ Assert all of these or the build does not ship:
 
 ```python
 assert "./assets" not in html and "<script src=" not in html
-assert html.count("data:font/woff2;base64") == 3   # Hanken Grotesk, DM Mono, Doto (open license)
+assert html.count("data:font/woff2;base64") == 3   # Hanken Grotesk, DM Mono, Doto (open license); a Light page embeds 2, no Doto
 assert "Marund" not in html and "Thermochrome" not in html   # licensed faces never ship
 assert len(html.encode()) / 1024 > 75      # the three faces alone embed to ~65KB; a Brief is ~120KB
 ```

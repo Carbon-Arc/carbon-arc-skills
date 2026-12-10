@@ -1,0 +1,305 @@
+{
+ "data_dir": ".",
+ "drop_before": "2023-01-13",
+ "reader": "corporate",
+ "own": "Brand A",
+ "files": {
+  "week": "data/week",
+  "month": "data/month",
+  "day": "data/day"
+ },
+ "meta": {
+  "title": "Restaurant watchlist",
+  "subtitle": "4 weeks to {cut} vs a year earlier",
+  "illustrative": false,
+  "palette": "greenred",
+  "defaultThreshold": 2.0,
+  "rangeLabel": "vs normal",
+  "periodLabel": "Last 4 wks",
+  "sigmaDefinition": "distance from the brand's normal gap to its control over the prior 52 weeks, for spend, transactions and ticket alike (the control is its Carbon Arc category, or a 6+ brand basket where the category breaks)",
+  "note": "Foot traffic and ad count are context and are never flagged. Each dataset is read to its own fill date.",
+  "source": "■ Carbon Arc Credit Card – US Complete Panel (626 spend, 627 transactions) · Foot Traffic (45862, 45863) · Advertising (248) · Data to <date>, read through <cutoff>",
+  "detailTitles": {
+   "weekly": "Weekly · rolling 4-week totals to {cut}, against the same weeks one and two years earlier",
+   "monthly": "Monthly · 11 months to {fill}, against the same months one and two years earlier"
+  }
+ },
+ "groups": [
+  {
+   "label": "Card spend",
+   "span": 3
+  },
+  {
+   "label": "Context, October",
+   "span": 2
+  },
+  {
+   "label": "Trend",
+   "span": 2
+  }
+ ],
+ "metrics": [
+  {
+   "key": "spend",
+   "header": "YoY",
+   "label": "Card spend",
+   "flag": true,
+   "z": "basket",
+   "source": {
+    "insight": 626
+   },
+   "levelFormat": "money"
+  },
+  {
+   "key": "txns",
+   "header": "Transactions",
+   "label": "Transactions",
+   "flag": true,
+   "z": "basket",
+   "source": {
+    "insight": 627
+   },
+   "levelFormat": "count"
+  },
+  {
+   "key": "ticket",
+   "header": "Avg ticket",
+   "label": "Avg ticket",
+   "flag": true,
+   "z": "basket",
+   "source": {
+    "ratio": [
+     626,
+     627
+    ]
+   }
+  },
+  {
+   "key": "foot",
+   "header": "Foot traffic / loc.",
+   "label": "Foot traffic per location",
+   "flag": false,
+   "source": {
+    "grain": "month",
+    "ratio": [
+     45862,
+     45863
+    ]
+   }
+  },
+  {
+   "key": "ads",
+   "header": "Ad count",
+   "label": "Ad count",
+   "flag": false,
+   "source": {
+    "grain": "month",
+    "insight": 248
+   }
+  }
+ ],
+ "trend": {
+  "metric": "spend",
+  "header": "13-wk gap vs category",
+  "name": "card spend gap vs basket"
+ },
+ "tail": {
+  "header": "Category YoY",
+  "format": "pct",
+  "metric": "spend",
+  "what": "control_value"
+ },
+ "names": [
+  {
+   "id": 2001,
+   "name": "Brand A",
+   "tag": "TKA",
+   "category": "Fast casual",
+   "control": "Fast Casual"
+  },
+  {
+   "id": 2002,
+   "name": "Brand B",
+   "tag": "TKB",
+   "category": "Casual dining",
+   "control": "Casual Dining"
+  },
+  {
+   "id": 2003,
+   "name": "Brand C",
+   "tag": "TKC",
+   "category": "Family dining",
+   "control": "Family dining basket"
+  },
+  {
+   "id": 2004,
+   "name": "Brand D",
+   "tag": "TKD",
+   "category": "Burgers",
+   "control": "Burgers"
+  },
+  {
+   "id": 2005,
+   "name": "Brand E",
+   "tag": "TKE",
+   "category": "Casual dining",
+   "control": "Casual Dining"
+  }
+ ],
+ "_comment": "Worked example with placeholder names and ids (WORKED EXAMPLE: never reuse these ids). A real list resolves every id with search_entities. Controls: a category by default; the family-dining basket shows the fallback shape (6+ brands) used only where a category breaks or none exists. The calibration block is written by `build_watchlist.py calibrate`, never by hand; the values here are placeholders.",
+ "controls": {
+  "Fast Casual": {
+   "category": 1101
+  },
+  "Casual Dining": {
+   "category": 1102
+  },
+  "Burgers": {
+   "category": 1103
+  },
+  "Family dining basket": {
+   "basket": [
+    1201,
+    1202,
+    1203,
+    1204,
+    1205,
+    1206
+   ]
+  }
+ },
+ "entity_names": {
+  "1201": "Chain 1201",
+  "1202": "Chain 1202",
+  "1203": "Chain 1203",
+  "1204": "Chain 1204",
+  "1205": "Chain 1205",
+  "1206": "Chain 1206"
+ },
+ "fill": {
+  "626": {
+   "lag_days": 3
+  },
+  "627": {
+   "lag_days": 3
+  },
+  "45862": {
+   "lag_days": 5
+  },
+  "45863": {
+   "lag_days": 5
+  },
+  "248": {
+   "lag_days": 3
+  }
+ },
+ "as_of": "2026-11-16",
+ "events": [
+  {
+   "entity": 2001,
+   "date": "2025-08-19",
+   "label": "<what happened, from a public source>"
+  }
+ ],
+ "snapshots": "snapshots",
+ "page": "restaurants-watchlist.html",
+ "artifact_url": null,
+ "aggregate": {
+  "45863": "mean"
+ },
+ "absent": [],
+ "rows_per_period": {
+  "248": 10
+ },
+ "excluded": [
+  {
+   "name": "Brand G",
+   "reason": "<a data break the builder flagged at Gate 3, confirmed, with its month>"
+  }
+ ],
+ "calibration": {
+  "flag": 2.6,
+  "edge": 2.2,
+  "readings": 780,
+  "from": "2025-11-21",
+  "to": "2026-11-13",
+  "share_beyond_flag": 5.4,
+  "share_beyond_edge": 10.3,
+  "calibrated_on": "2026-11-16",
+  "note": null,
+  "list": {
+   "names": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005
+   ],
+   "controls": {
+    "2001": "Fast Casual",
+    "2002": "Casual Dining",
+    "2003": "Family dining basket",
+    "2004": "Burgers",
+    "2005": "Casual Dining"
+   },
+   "metrics": [
+    "spend",
+    "ticket",
+    "txns"
+   ]
+  }
+ },
+ "_peers_example": {
+  "_comment": "WORKED EXAMPLE, placeholder ids: where a category cannot serve and the list holds 7+ names in one format, tag them with a group and read each against the others (median by default, the name itself left out). Peers are the names' own pulls: no extra calls.",
+  "controls": {
+   "Other chains on this list": {
+    "peers": "chains",
+    "label": "chains on this list"
+   }
+  },
+  "names": [
+   {
+    "id": 3001,
+    "name": "Chain 1",
+    "group": "chains",
+    "control": "Other chains on this list"
+   },
+   {
+    "id": 3002,
+    "name": "Chain 2",
+    "group": "chains",
+    "control": "Other chains on this list"
+   },
+   {
+    "id": 3003,
+    "name": "Chain 3",
+    "group": "chains",
+    "control": "Other chains on this list"
+   },
+   {
+    "id": 3004,
+    "name": "Chain 4",
+    "group": "chains",
+    "control": "Other chains on this list"
+   },
+   {
+    "id": 3005,
+    "name": "Chain 5",
+    "group": "chains",
+    "control": "Other chains on this list"
+   },
+   {
+    "id": 3006,
+    "name": "Chain 6",
+    "group": "chains",
+    "control": "Other chains on this list"
+   },
+   {
+    "id": 3007,
+    "name": "Chain 7",
+    "group": "chains",
+    "control": "Other chains on this list"
+   }
+  ]
+ }
+}

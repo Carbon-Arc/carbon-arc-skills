@@ -3,7 +3,7 @@ name: company-earnings-preview
 description: "Use this skill when someone wants to know what a listed consumer company's current quarter is tracking at before it reports: an earnings preview, a pre-print read, what they will report, or a quarter-to-date read on a named ticker, even if they only ask how the quarter is going. It builds the full preview: an estimate of the reported metric, checked against the company's own reported history, plus what drove the quarter, peers, shared customers and whether other datasets agree. Not for a company's competitive position with no quarter in view: that is company-insights-report. Not for how the category and local markets around a small or regional business are doing: that is smb-category-report."
 metadata:
   author: Carbon Arc
-  version: '0.4.1'
+  version: '0.5.0'
 ---
 
 # Earnings preview
@@ -46,6 +46,27 @@ for the whole run. **This report** reads what a listed company's quarter is trac
   Route on the answer. Ask nothing else to decide it, and do not ask who they are.
 
 Once the report is chosen it is not revisited in the run. A user who wants both gets two runs.
+
+### Arriving from a watchlist
+
+A prompt from a watchlist's deep dive (`company-watchlist`, on an investor list: it names a `watchlist.json`
+and, for a flagged ticker, an inflection) asks for this preview on that ticker. Skip the routing question.
+First read the named `watchlist.json` (free): the ticker's id, its control, the list's other names and the
+events. Phase 0's two questions are still asked. Then the preview runs as written, with two changes:
+
+- **Phase 1a's event sweep starts at the inflection.** It searches the prompt's weeks and the same weeks a
+  year earlier first, then the rest of the quarter. The events already in the file are candidates, and
+  each still needs a source and the materiality screen. Gate 1 shows the inflection as given (the metric,
+  its σ, when it crossed and began) beside the candidates.
+- **The target quarter is the first one not yet reported.** A flag's weeks can straddle a quarter the company
+  has already reported (eval, Dec 2026: a flag from late October to mid-November sat across a reported fiscal
+  Q3 and the open Q4). Name both in the Phase 0 turn, in one sentence with the release as source: the preview
+  targets the open quarter, and the reported one is where the flag's start can be checked against what the
+  company disclosed.
+- **Peers**: the list's other tickers are the declared peers for `ca-benchmark`, confirmed at Gate 1.
+- **Reuse the watchlist's series** for the card reads it already holds: refresh them with the watchlist's
+  own `plan` at Gate 2 and read them from its folder. Pull fresh only what it does not hold. Where the prompt
+  says to test the set, test the peers' move and late fill before reading the move as the ticker's.
 
 ---
 

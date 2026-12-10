@@ -314,7 +314,8 @@ The category entity earns its place: it is the control group that turns a compan
 
 | Read | When |
 |---|---|
-| `references/data-state.md` | **Before you commit to an insight id**, and before any 626 / 627 pull. Look-alike ids on frozen panels, the transaction-method split. Neither raises an error, so nothing else will send you here. |
+| `references/dataset-notes.md` | **Before the first billed pull on any dataset.** Lists the datasets with house notes by `tearsheet_name` (the card panel, health claims, payroll wages, foot traffic and others); a listed dataset's notes say which insights to use. For one that is not listed, it gives four questions to ask of the tearsheet. |
+| `references/data-state.md` | **Before you commit to an insight id.** Look-alike ids on frozen panels, listed insights with no rows, spend on a sibling brand node. None raises an error, so nothing else will send you here. |
 | `references/pull-sizing.md` | Before writing Gate 2 rows, and before any pull over more than one entity or finer than quarter grain. The result-set cap and row arithmetic. |
 | `references/response-handling.md` | When the first pull returns, before Gate 3. Response shapes, date alignment, the nine-point validation gate, credibility pulls. |
 | `references/troubleshooting.md` | When a call fails, returns zero rows, or passes 90 seconds. Before declaring any asset unavailable. |
