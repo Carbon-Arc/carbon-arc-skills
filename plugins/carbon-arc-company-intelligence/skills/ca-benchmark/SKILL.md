@@ -3,7 +3,7 @@ name: ca-benchmark
 description: "Use this skill when someone wants to know whether a consumer brand's move is its own or the whole category's: who is winning or losing share, how it compares with named rivals, and whether it is selling less or selling cheaper, even if they only ask why their numbers are down. It reads the brand's demand against named competitors, split into transactions and average ticket. For what drove one fiscal quarter of a listed company, use equity-quarter. When the category itself is the subject, or the business does not appear in the data by name, use ca-category. For a full report, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # Benchmark — is this us or the category?
@@ -27,7 +27,7 @@ gate, the six evidence gates, the client-facing voice. The method for this modul
 - **Read the sales row of the data map** (`setup-brand.md`, "The data map"). The run order below is
   written for card (626 / 627). On any other sales basis, ask the same three questions of it: steps 2
   and 3 pull that dataset's value and count (for a marketplace, revenue and items sold, per
-  `ca-core/references/instruments/marketplace.md`), volume or price is count × price with price derived
+  `carbonarc-mcp` `references/datasets/marketplace.md`), volume or price is count × price with price derived
   as value ÷ count, and step 4 takes dated distribution changes where unit growth does not apply.
 - **Re-survey live.** `get_insights_from_entity` at `limit=250` on every representation. Any instrument
   verdict you were handed is a dated prior.

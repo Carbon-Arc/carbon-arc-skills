@@ -3,7 +3,7 @@ name: location-report
 description: "Use this skill when someone wants a report on a market's consumer and economic health: how a metro area's consumer is doing against comparable metro areas, even when they name a city or town rather than the metro area. It reads what residents spend and on what, whether they are trading down, visits to the area's stores, restaurants and hotels and which shopping districts in the core city draw the most, big purchases (vehicles, building permits) and pay at the area's small employers, and it can read a dated shock such as a hurricane, a plant closure or a major opening when asked. Use it for real estate, market research, economic development or tourism questions about a metro area, even if they only ask how their market is doing. Not for a company or brand's own performance: that is Carbon Arc Company Intelligence. Not for a venue's own ticket market or the blocks right around it: that is venue-report."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # Market report
@@ -44,6 +44,8 @@ after that module was invoked (Phase 3).
   not this report. Say so in one line and hand over; run nothing here.
 - **The reader asks for one module directly** ("just residents' spending") → that module runs on its own
   and builds a Brief (`ca-core` §8).
+- **The reader wants to keep watching categories week to week** ("set up a watchlist", "run my
+  watchlist") → that is `location-watchlist`, not this report. Say so in one line and hand over.
 
 ## Phase 0: the place, the question, and whether an event is in it
 
@@ -182,6 +184,11 @@ Both must pass. Open the page in a browser with every section visible, at deskto
 empty mounts, no label collisions, no chart overflowing its card, no sideways page scroll, fonts loaded.
 Then paste the render script a second time at the end of the page and check every chart still draws
 (`light/FORMAT.md`, "The render script runs in its own scope").
+
+**After the report is delivered**, offer in one line in chat to keep watching the market: a page that
+re-checks the metro area's spending categories every week against the US consumer (`location-watchlist`),
+started as a new run, never inside this one. Offer it once, after the page is published, and only on a
+metro area. Start nothing unless they say yes.
 
 ## Sections ask, answers lead
 

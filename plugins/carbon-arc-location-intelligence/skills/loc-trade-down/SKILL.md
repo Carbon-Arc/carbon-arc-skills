@@ -3,7 +3,7 @@ name: loc-trade-down
 description: "Use this skill when someone wants to know whether the people who live in a metro area are trading down: whether their spending is moving toward cheaper stores (discount grocers, dollar stores, off-price apparel) and away from pricier ones (premium grocers, department stores) faster than the rest of the country. It reads residents' card spending at chains grouped into price tiers within each kind of shopping trip, against the US. For residents' total spending, use loc-residents; for categories, loc-spending-mix. For a full report on a place, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # Trade-down: are residents moving to cheaper stores?

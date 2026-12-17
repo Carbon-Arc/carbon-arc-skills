@@ -3,7 +3,7 @@ name: loc-payroll
 description: "Use this skill when someone wants to know whether paychecks at the businesses in a metro area are keeping up: full-time pay growth at small and mid-sized employers located there against comparable metro areas and the US, and whether those employers are keeping their staff relative to the country. It reads payroll records located at the employer, as take-home pay after tax withholding. It does not see large employers, household income or any one business's payroll. For residents' spending, use loc-residents. For a full report on a place, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # Payroll: are paychecks at the businesses here keeping up?

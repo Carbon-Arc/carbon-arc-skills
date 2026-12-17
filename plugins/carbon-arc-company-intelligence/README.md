@@ -99,12 +99,11 @@ Installing, updating and everything else: [docs.carbonarc.ai/tutorials/carbon-ar
 skills/
   ca-core/                     setup checklist · gates · voice · instrument method
     references/                readers/ (corporate, investor) · subject setups · gating · defect detection · build notes · instruments/
-    scripts/                   verify_report.py · verify_build.py
+    scripts/                   verify_report.py · verify_build.py · package_page.py (one-file pages) · build_watchlist.py (the watchlist engine)
   carbon-arc-onboarding/       orientation, no queries; picks the plugin and report
   company-insights-report/     orchestrator: the company's position (reader: corporate)
   company-earnings-preview/    orchestrator: the quarter (reader: investor)
   company-watchlist/           orchestrator: a weekly monitor of a list (reader: investor or corporate)
-    scripts/                   build_watchlist.py · its tests
   ca-competitive-set/ ca-benchmark/ ca-audience/ ca-retention/ ca-events/ ca-execution/ ca-cross-signal/
   equity-backtest/ equity-quarter/ equity-next-quarter/
   carbonarc-mcp/               the four gates, playbook, non-negotiables

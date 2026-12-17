@@ -11,6 +11,7 @@ happens at its locations, and pay at the businesses located there.
 | | `carbon-arc-onboarding` | Start here. What this is, which plugin and report you want, and how to begin. |
 | | `location-report` | How healthy is this market's consumer? One report covering the six workflows below. |
 | | `venue-report` | How is this venue doing? Its ticket market, the shows and games behind it, the blocks around it, and who its crowds also buy for. |
+| | `location-watchlist` | Which of a metro area's spending categories moved this week? A page re-checked weekly, reading residents' spending in 5–10 categories against the US consumer. A good next step after a market report. |
 
 **In the market report**
 

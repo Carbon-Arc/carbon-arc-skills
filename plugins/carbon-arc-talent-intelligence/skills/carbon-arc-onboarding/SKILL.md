@@ -3,7 +3,7 @@ name: carbon-arc-onboarding
 description: "Use this skill when someone is new to Carbon Arc and wants to understand it or get started on a company, an artist, a place or a venue: 'get started', 'what can this do', 'show me around', or their first session, even if they only say they just signed up or just got access. It explains what Carbon Arc and its skills are, which of the three Carbon Arc plugins fits their question, and what the data covers and cannot see for that subject, then starts the right report. Runs no queries."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # Onboarding
@@ -43,9 +43,10 @@ The subject decides the plugin, not which plugin this copy of the skill came in.
 | A musician or actor: their audience, peers, partnerships, or their own tour and resale demand | **Talent Intelligence** | `talent-starter-report` | `references/talent.md` |
 | A place (a metro area, city, town or region) or a venue (an arena, stadium, theater or convention center) | **Location Intelligence** | `location-report` | `references/location.md` |
 
-**A list to watch week to week** (a watchlist) exists for companies and brands only, in Company
-Intelligence. For a list of artists, places or venues, say in one line that watchlists cover companies
-and brands for now, and stop.
+**A list to watch week to week** (a watchlist) exists for a list of companies or brands, in Company
+Intelligence, and for one metro area's spending categories, in Location Intelligence, which a new user
+starts after a first market report (its file says how). For a list of artists, venues or several metro
+areas, say in one line that watchlists do not cover those yet, and stop.
 
 **Check your skill list before anything else.** Every copy of this skill carries all three plugin files,
 so being able to read a file does not mean its plugin is installed. If they ask for a specific plugin,

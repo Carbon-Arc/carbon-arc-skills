@@ -3,9 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ca-format" content="watchlist">
 <title>Carbon Arc watchlist</title>
 <!--
-  Carbon Arc weekly watchlist — template v1.14 (list from canvas board "Iteration 2 · one list, status in the row").
+  Carbon Arc weekly watchlist — template v1.15 (list from canvas board "Iteration 2 · one list, status in the row").
+  v1.15 (Weekly / 1Y switch, Location lists): when meta.longLine is set and any metric carries z1y, a "Score the list
+  by" switch sits above the list and the page opens on 1Y. On 1Y the status pills, the sort, each cell's σ and its
+  shading follow metrics.<key>.z1y (the 13-week average gap against the year that ended a year ago); the values,
+  the trend and tail columns, the Compare chart and the open row (weekly charts) do not change. Each mode keeps its
+  own flag line: the footer chips offer meta.longThresholds on 1Y (opening on meta.longLine, fixed, never
+  calibrated) and meta.thresholds on Weekly. On 1Y the Read column leaves out row.long.note, which the cells
+  carry. Without meta.longLine the page renders as v1.14.
   v1.14 (Deep dive): an open row ends in one block (and says how much of the flagged move is the control, from deepDive.anchor.composition) that hands the name to a full report as a new run, from the
   optional row.deepDive the builder writes: the report's name, and for a flagged row the inflection it is anchored
   on (the metric, when it crossed the flag line and when the move began, the weeks searched for the events behind
@@ -54,14 +62,13 @@
   To make a new watchlist, replace ONLY the JSON inside <script id="watchlist-data">.
   The data contract is in HANDOFF.md. Do not hand-edit the renderer below.
 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <style>
 :root{
-  /* Carbon Arc Rebrand Design System. Marund faces are licensed; Hanken Grotesk / DM Mono are the system's own fallbacks. */
-  --ca-font-sans:"26A1 Marund","Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-  --ca-font-corner:"26A1 Marund Corner","26A1 Marund","Hanken Grotesk",-apple-system,sans-serif;
-  --ca-font-mono:"26A1 Marund Mono","DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  /* The reports' open-license faces (carbon-arc-report-v2/assets/fonts.css): build_watchlist.py embeds them in the page. */
+  --ca-font-sans:"Hanken Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --ca-font-corner:"Hanken Grotesk",-apple-system,sans-serif;
+  --ca-font-mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
   --bg:#EDEDED; --surface:#FFFFFF; --text:#151515; --text-2:#323232; --muted:#545454; --subtle:#7D7D7D;
   --rule:#E0E0E0; --rule-strong:#151515; --track:#EDEDED; --band:#CACACA; --hover:#F7F7F7; --open:#FAFAFA;
   --accent:#FF7125; --accent-soft:#FFF4EE; --accent-line:#FFC6A8;
@@ -6375,6 +6382,19 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
   var P = PALETTES[D.meta.palette] || PALETTES.greenred;
   // v1.11: every row starts closed.
   var state = { thr: D.meta.defaultThreshold || 2, open: null, gran: 'weekly', brand: -1, more: false, methods: false };
+  // v1.15: the Weekly / 1Y switch, on a page whose rows carry a 1Y reading; it opens on 1Y, each mode with its own line
+  var HAS1Y = D.meta.longLine != null && D.rows.some(function (r) { return Object.keys(r.metrics || {}).some(function (k) { return r.metrics[k] && r.metrics[k].z1y != null; }); });
+  state.lens = HAS1Y ? '1y' : 'weekly';
+  state.thr1 = D.meta.longLine != null ? D.meta.longLine : 2;
+  function is1y() { return state.lens === '1y'; }
+  function zOf(m) { return m ? (is1y() ? m.z1y : m.z) : null; }
+  function lensThr() { return is1y() ? state.thr1 : state.thr; }
+  function lensGap() { return is1y() ? 0.5 : (D.meta.watchGap != null ? D.meta.watchGap : 0.5); }
+  function noteOf(r) {
+    var t = r.note || '', ln = r.long && r.long.note;
+    if (is1y() && ln && t.indexOf(ln) === 0) t = t.slice(ln.length).replace(/^;\s*/, '');
+    return t;
+  }
   // v1.11 light tints for the edging band, per palette.
   var LIGHT = D.meta.palette === 'blueorange' ? { up: '#EEF2FE', dn: '#FFF4EE' } : { up: '#EEF6EA', dn: '#FDF0F1' };
   // What σ is measured against. Default keeps v1 wording; a list whose σ is measured vs a basket sets e.g. "vs normal".
@@ -6412,13 +6432,13 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
   }
 
   function computeRows(thr) {
-    var watch = Math.round((thr - (D.meta.watchGap != null ? D.meta.watchGap : 0.5)) * 10) / 10;
+    var watch = Math.round((thr - lensGap()) * 10) / 10;
     return D.rows.map(function (r, i) {
       var top = null;
       cols.forEach(function (c) {
-        var m = r.metrics[c.key];
-        if (!c.flag || !m || m.value == null || m.z == null) return;
-        if (!top || Math.abs(m.z) > Math.abs(top.z)) top = { z: m.z, label: c.label };
+        var m = r.metrics[c.key], zz = zOf(m);
+        if (!c.flag || !m || m.value == null || zz == null) return;
+        if (!top || Math.abs(zz) > Math.abs(top.z)) top = { z: zz, label: c.label };
       });
       var status = !top ? 'nohistory' : Math.abs(top.z) >= thr ? 'flag' : Math.abs(top.z) >= watch ? 'watch' : 'steady';
       return { r: r, i: i, top: top, status: status, maxAbs: top ? Math.abs(top.z) : -1 };
@@ -6460,11 +6480,11 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
     var mm = r.metrics[c.key] || {};
     if (!c.flag) return '<td><div class="mc" title="Context, not flagged"><span class="v">' + pct(mm.value) + '</span></div></td>';
     if (mm.value == null) return '<td><div class="mc" title="No coverage"><span class="v" style="color:#7D7D7D">—</span><span class="z">No coverage</span></div></td>';
-    var z = mm.z, a = z == null ? 0 : Math.abs(z), up = z > 0;
+    var z = zOf(mm), a = z == null ? 0 : Math.abs(z), up = z > 0;
     var bg = 'transparent', fg = '#151515', zc = '#7D7D7D';
     if (z != null && a >= thr) { bg = up ? P.upFill : P.dnFill; fg = up ? P.upFillText : P.dnFillText; zc = up ? P.upText : P.dnText; }
     else if (z != null && a >= watch) { bg = up ? LIGHT.up : LIGHT.dn; fg = zc = up ? P.upText : P.dnText; }
-    return '<td><div class="mc" style="background:' + bg + '" title="' + esc(z == null ? 'No history' : sig(z) + ' ' + RL) + '"><span class="v" style="color:' + fg + '">' + pct(mm.value) + '</span>' +
+    return '<td><div class="mc" style="background:' + bg + '" title="' + esc(z == null ? (is1y() ? 'No 1Y reading' : 'No history') : sig(z) + ' ' + (is1y() ? 'vs the year-ago range (13-week average)' : RL)) + '"><span class="v" style="color:' + fg + '">' + pct(mm.value) + '</span>' +
       '<span class="z" style="color:' + zc + '">' + (z == null ? '—' : sig(z)) + '</span></div></td>';
   }
 
@@ -6817,7 +6837,7 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
   function cmpDefaults() {
     var names = D.rows.map(function (r) { return r.name; });
     var pick = ((D.meta.compare && D.meta.compare.defaults) || []).filter(function (n) { return names.indexOf(n) >= 0; });
-    if (!pick.length) pick = computeRows(state.thr).filter(function (x) { return x.top; }).map(function (x) { return x.r.name; });
+    if (!pick.length) pick = computeRows(lensThr()).filter(function (x) { return x.top; }).map(function (x) { return x.r.name; });
     return pick.slice(0, CMP_MAX);
   }
   function cmpSelect(list) { cmp.on = list.slice(); cmp.slot = {}; list.forEach(function (n, i) { cmp.slot[n] = i; }); cmp.alert = ''; }
@@ -7037,7 +7057,7 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
   }
 
   function render() {
-    var thr = state.thr, watch = Math.round((thr - (D.meta.watchGap != null ? D.meta.watchGap : 0.5)) * 10) / 10;
+    var thr = lensThr(), watch = Math.round((thr - lensGap()) * 10) / 10;
     var rows = computeRows(thr);
     var m = D.meta;
     var html = '';
@@ -7057,6 +7077,10 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
     // v1.11: 5–6 metrics get narrower columns (W) so the list fits a 1440px window; 1–4 keep the mocked widths.
     var dense = cols.length >= 5;
     var W = dense ? { status: 124, metric: 92, trend: 160, tail: 128, base: 760 } : { status: 132, metric: 108, trend: 180, tail: 150, base: 880 };
+    // v1.15: the switch, above the list, on a page with a 1Y reading
+    if (HAS1Y) html += '<div class="lens" role="group" aria-label="Score the list by" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px"><span style="font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#545454">Score the list by</span>' +
+      '<button type="button" class="chip sm dark" data-lens="1y" aria-pressed="' + is1y() + '">1Y σ · far from a year ago, and stayed?</button>' +
+      '<button type="button" class="chip sm dark" data-lens="weekly" aria-pressed="' + !is1y() + '">Weekly σ · did it change recently?</button></div>';
     html += '<div class="card"><table' + (dense ? ' class="dense"' : '') + ' style="min-width:' + (W.base + cols.length * W.metric) + 'px"><thead>' +
       (showBand ? '<tr class="grp"><th colspan="2"></th>' + metricBands.map(function (g) { return '<th colspan="' + g.span + '"><span>' + (esc(g.label) || '&#160;') + '</span></th>'; }).join('') + '<th colspan="3"></th></tr>' : '') +
       '<tr class="hd"><th class="l" style="width:' + W.status + 'px">Status</th><th class="l">Name · largest <span style="text-transform:none">σ</span> first</th>' +
@@ -7076,30 +7100,32 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
         '<td class="l"><div class="name"><button type="button" class="namebtn" aria-expanded="' + open + '"><span class="chev" aria-hidden="true">›</span>' + esc(r.name) + '</button>' +
         (r.tag ? '<span class="tk">' + esc(r.tag) + '</span>' : '') + '</div></td>' +
         cols.map(function (c) { return metricCell(r, c, thr, watch); }).join('') +
-        '<td class="l"><span class="note">' + esc(r.note || '') + '</span></td>' +
-        trendCell(x, thr) + tailCell(r) + '</tr>';
-      if (open) html += detailRow(x, thr);
+        '<td class="l"><span class="note">' + esc(noteOf(r)) + '</span></td>' +
+        trendCell(x, state.thr) + tailCell(r) + '</tr>';
+      if (open) html += detailRow(x, state.thr);     // v1.15: the open row is the weekly view in either mode
     });
     html += '</tbody></table></div>';
 
     // v1.11 footer: the flag-line chips, the shading legend, one line on reading σ, the source.
     html += '<footer>' +
       '<div class="seg" role="group" aria-label="Flag a name when a signal moves beyond this many σ from its normal range" title="' + esc(m.sigmaDefinition || 'Distance from the name’s normal range') + '"><span>Flag beyond</span>' +
-      (D.meta.thresholds || [1.5, 2, 2.5]).map(function (v) { return '<button type="button" class="chip" data-thr="' + v + '" aria-pressed="' + (thr === v) + '">±' + v.toFixed(1) + 'σ</button>'; }).join('') +
-      '<span class="hint">Changes the flag line used for status and shading</span></div>' +
+      ((is1y() ? D.meta.longThresholds : D.meta.thresholds) || [1.5, 2, 2.5]).map(function (v) { return '<button type="button" class="chip" data-thr="' + v + '" aria-pressed="' + (thr === v) + '">±' + v.toFixed(1) + 'σ</button>'; }).join('') +
+      '<span class="hint">' + (is1y() ? 'Changes the 1Y flag line (±' + D.meta.longLine.toFixed(1) + 'σ by default, fixed, not calibrated)' : 'Changes the flag line used for status and shading') + '</span></div>' +
       '<div class="legend">' +
       '<span><span class="sw" style="background:' + P.dnFill + '"></span>Below normal, beyond ±' + thr.toFixed(1) + 'σ</span>' +
       '<span><span class="sw" style="background:' + LIGHT.dn + '"></span>Edging down, past ±' + watch.toFixed(1) + 'σ</span>' +
       '<span><span class="sw" style="background:' + LIGHT.up + '"></span>Edging up</span>' +
       '<span><span class="sw" style="background:' + P.upFill + '"></span>Above normal, beyond ±' + thr.toFixed(1) + 'σ</span></div>' +
-      '<p class="how">Status takes each name’s largest σ across its metrics; the dashed rules mark where the list crosses the flag and edging lines. Shading follows σ, not the sign of the value: σ measures distance from the name’s normal range, so a positive YoY can shade red when its control grew faster.</p>' +
+      '<p class="how">' + (is1y() ? 'Showing 1Y σ: each metric’s average gap over the last 13 weeks against its range over the 52 weeks that ended a year earlier. It answers whether a name is far from where it sat a year ago and has stayed there; Weekly σ answers whether it changed recently. ' : HAS1Y ? 'Showing Weekly σ: each metric’s latest 4 weeks against the last 52. ' : '') + 'Status takes each name’s largest σ across its metrics; the dashed rules mark where the list crosses the flag and edging lines. Shading follows σ, not the sign of the value: σ measures distance from the name’s normal range, so a positive YoY can shade red when its control grew faster.</p>' +
       '<div class="src">' + esc(m.source) + '</div></footer>';
     html += '<section class="methods" style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#2B2B2B">' +
       '<button type="button" class="chip sm" data-methods="1" aria-expanded="' + state.methods + '">' + (state.methods ? '▴' : '▾') + ' Sources &amp; methods</button>' +
       (state.methods ? '<div style="margin-top:12px;display:grid;gap:10px">' +
         '<p style="margin:0"><b>How to read σ.</b> σ = ' + esc((m.sigmaDefinition || 'distance from the name’s normal range').replace(/^σ\s*=\s*/, '')) + '. The page uses two lines. The flag line is the one you pick at the bottom (±' + thr.toFixed(1) + 'σ); a value is filled past it and the name is marked Flag. The edging line sits ' + (D.meta.watchGap != null ? D.meta.watchGap : 0.5) + 'σ inside it (±' + watch.toFixed(1) + 'σ); a value past it is tinted and the name is marked Edging. Hover a value for its σ.</p>' +
+        (HAS1Y ? '<p style="margin:0"><b>How to read 1Y σ.</b> The weekly σ reads each gap against the last 52 weeks, so a move that has lasted months becomes its own normal. 1Y σ reads the gap’s average over the last 13 weeks against its mean and spread over the 52 weeks that ended a year before the cut, a window the move cannot enter. Its line is fixed at ±' + D.meta.longLine.toFixed(1) + 'σ by default and is not calibrated: a 13-week average read weekly gives about four independent readings a year. A move older than a year fades from it, because the year-over-year gap then compares the move with itself. The open row’s charts are the weekly view in either mode.</p>' : '') +
         (m.note ? '<p style="margin:0"><b>Method notes.</b> ' + esc(m.note) + '</p>' : '') +
         '<p style="margin:0"><b>Source.</b> ' + esc((m.source || '').replace(/^■\s*/, '')) + '</p>' +
+        '<p style="margin:0;font-family:var(--ca-font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#545454">Generated by AI via Carbon Arc Skills. Not reviewed by Carbon Arc.</p>' +
       '</div>' : '') + '</section>';
 
     document.getElementById('app').innerHTML = html;
@@ -7139,9 +7165,10 @@ tr.cut b{font-family:var(--ca-font-mono);font-size:10px;font-weight:500;letter-s
   }, true);
   document.getElementById('app').addEventListener('click', function (e) {
     if (cmpClick(e)) return;
-    var t = e.target.closest('[data-thr],[data-gran],[data-brand],[data-more],[data-methods],tr.row');
+    var t = e.target.closest('[data-lens],[data-thr],[data-gran],[data-brand],[data-more],[data-methods],tr.row');
     if (!t) return;
-    if (t.hasAttribute('data-thr')) state.thr = parseFloat(t.getAttribute('data-thr'));
+    if (t.hasAttribute('data-lens')) state.lens = t.getAttribute('data-lens');
+    else if (t.hasAttribute('data-thr')) { if (is1y()) state.thr1 = parseFloat(t.getAttribute('data-thr')); else state.thr = parseFloat(t.getAttribute('data-thr')); }
     else if (t.hasAttribute('data-gran')) state.gran = t.getAttribute('data-gran');
     else if (t.hasAttribute('data-more')) state.more = !state.more;
     else if (t.hasAttribute('data-methods')) state.methods = !state.methods;

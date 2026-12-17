@@ -31,8 +31,8 @@ dead, vary each parameter once (`carbonarc-mcp` `references/troubleshooting.md`)
 - **Count the places in every response that lists several.** A call naming several metro areas, markets,
   brands or categories can come back short with no error, and the same entities drop each time: Hotel &
   Lodging in a three-category call (Nov 2026), and Restaurants, Hotel & Lodging and Restaurant Delivery in
-  every multi-category call on a later run (Dec 2026). Re-pull the missing ones alone, and pull those three
-  on their own from the start.
+  every multi-category call on a later run (Dec 2026), and Quick Service Restaurant from a seven-category call
+  (Dec 15 2026). Re-pull the missing ones alone, and pull those four on their own from the start.
 - **Metro-area names are the 2020 delineation.** The metro-area nodes and `cbsa_name` values carry the
   names in use before the 2023 Census update (a Houston or Atlanta suffix can differ from the current
   ranking table's). Match a Census ranking to the node by principal city and state, and check the

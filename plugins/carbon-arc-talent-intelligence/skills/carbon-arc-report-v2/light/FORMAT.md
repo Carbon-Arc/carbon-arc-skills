@@ -20,8 +20,8 @@ Copy it, replace content and renderers, keep the markup vocabulary.
 | `assets/fonts.css` + `assets/fonts/` | Unchanged. Hanken Grotesk and DM Mono. No Doto in this format, and never the licensed Marund or Thermochrome binaries. |
 
 Work from a folder (`<report>.html`, `data.js`, `render.js`, `assets/`), then ship **one file**, as
-every format does (`ca-core` §8): inline the two scripts, base64 the two font faces and the Gray 800
-wordmark. Keep `<meta name="ca-format" content="light">` in the head: `verify_build.py` reads it to
+every format does (`ca-core` §8): `package_page.py` inlines the two scripts, the two font faces and the
+Gray 800 wordmark; never by hand. Keep `<meta name="ca-format" content="light">` in the head: `verify_build.py` reads it to
 expect two faces instead of three, to accept the light palette, and to find chart cards (White 100,
 mounts named `c_…` or `ch-…`) with their source line underneath.
 

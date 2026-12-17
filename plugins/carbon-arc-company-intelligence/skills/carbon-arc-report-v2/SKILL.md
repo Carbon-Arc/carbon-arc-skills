@@ -22,7 +22,7 @@ design system wins.
 | A full report: an entry skill runs several modules, one tab each | **Report** (left rail, tabs that switch inside the page, Summary tab written last) | `template.html` |
 | A single module run on its own, answering one question | **Brief** (one scrolling page, no rail, no tabs) | `brief/brief.example.html` |
 | A report or brief the reader wants on a light page (print, deck, client request), or an entry skill that names Light as its default | **Light** (one scrolling page, numbered sections, Finding + Read with care per section) | `light/light.example.html` + `light/FORMAT.md` |
-| A watchlist: a list of names re-read every week (`company-watchlist`) | **Watchlist** (one monitor table; no headline, findings or summary). Its own contract, not this skill's report rules | `watchlist/watchlist-template.html` + `watchlist/CONTRACT.md` |
+| A watchlist: a list of names re-read every week (`company-watchlist`) | **Watchlist** (one monitor table; no headline, findings or summary). Its own contract, not this skill's report rules: never restyle it; the build gate checks only that it is the template untouched | `watchlist/watchlist-template.html` + `watchlist/CONTRACT.md` |
 
 The run decides the format, not the amount of material: a module invoked on its own always builds a
 Brief, however many findings it has, and a full report never collapses into one (`ca-core` §8).
@@ -260,6 +260,7 @@ assets/fonts/…              (3 woff2 faces + their OFL license files)
 assets/CarbonArc_Wordmark_White100_RGB.svg
 ```
 
-If a single file is required, inline `data.js` / `charts.js` / `render.js` into
-`<script>` blocks, base64 the wordmark, and base64 the woff2 faces into
-`@font-face` `src` — nothing else changes.
+If a single file is required (an Artifact), run `ca-core/scripts/package_page.py <report>.html
+<out>.html`. It inlines the scripts, the wordmark and the format's faces (three on a Report or Brief, two on
+a Light page) from the shipped files, and changes nothing else. Never write the inlining by hand. If
+`verify_build.py` then fails, fix the cause it names; never recolor or swap fonts to make a check pass.

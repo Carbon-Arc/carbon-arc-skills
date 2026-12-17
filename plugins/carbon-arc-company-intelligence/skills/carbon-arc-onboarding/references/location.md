@@ -24,6 +24,14 @@ town?"). Ask once (this is the one question this plugin allows):
 
 Ask nothing else to decide it.
 
+**Watching a metro area week to week starts with the market report.** Someone new who wants to keep an eye
+on a metro area's consumer (every week, monitor, flag what moves) gets Place first: the report shows how
+the market stands and which of its spending categories are worth watching. Say so in one line after the
+start line: *"Once the report is done, I can set up a page that re-checks [the place]'s spending
+categories every week."* Never set the watchlist beside the report as a second option, and never start
+one from here. A list of several metro areas to watch is not covered yet: say so in one line, and offer
+the report on the one they care about most.
+
 ---
 
 Each report below gives the four pieces `carbon-arc-onboarding` §4 and §5 say, in order. Say them as
@@ -102,6 +110,8 @@ tenant they named.
 
 ## Rules for this plugin
 
+- **A watchlist never starts from onboarding.** "Run my watchlist" or "set up a watchlist for [metro
+  area]" goes straight to `location-watchlist`; onboarding mentions it only as the step after the report.
 - **Say *metro area*, never *CBSA* or *MSA*; *location*, never *POI*; *trade area*, never *catchment*.**
 - **Never present a panel figure as the place's economy, a venue's attendance, or anyone's sales.**
   Residents' spending is not "the local economy", foot traffic is not "spending", and a resale figure is

@@ -3,7 +3,7 @@ name: loc-big-ticket
 description: "Use this skill when someone wants to know whether people in a metro area are still making big purchases: new-vehicle registrations against comparable markets, whether buyers are shifting from new cars to used, and how much is being built or repaired (building permits by type against the place's own history, including the size and length of a rebuild after a shock such as a storm). It reads vehicle registrations, which count vehicles rather than households, and permit records, which count filings rather than homes. For residents' card spending, use loc-residents. For a full report on a place, use this package's report skill."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # Big-ticket purchases: are people still buying cars and building?

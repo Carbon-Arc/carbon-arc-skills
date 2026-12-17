@@ -39,6 +39,34 @@ The by-generation variants return every generation in one call: about 70 rows fo
 about 25 rows per starting quarter, so eight starting quarters need **one generation per call**, through
 the `generation` filter (about 45 rows).
 
+**The limit is on the response's size, not its row count.** Row width depends on the dataset: how many
+columns it returns (a transaction-method or place column adds one) and how long its names run. So a row
+count proven on one dataset says nothing about another, and ~100 rows is the safe default for any dataset
+nobody has tested. *Tested Dec 2026, card spend (insight 626), weekly, one metro area, five short columns:*
+165, 198 and 242 rows all returned complete tables, with no summary, and every value matched earlier
+96-row pulls exactly; 242 rows of that shape is roughly 25,000 characters. The same day, a US-level weekly
+pull (165 rows) and monthly pulls at the metro area and the US (four categories x 36 months, 144 rows, one
+combined row a month) also came back whole, and each combined month equalled the online and in-person rows'
+sum.
+
+*Tested Dec 16 2026, US level, brand and app rows (8 billed calls):* card spend and transactions weekly, two
+brands x 165 weeks (330 rows); card spend monthly with the online and in-person split, four brands x 36 months
+(288 rows); card spend daily, nine brands x 15 days (135 rows); convenience-store POS spend weekly, one brand x
+165 weeks; Amazon revenue weekly, one brand from its first week (151 rows); app users weekly, one app (two rows a
+week, Android and iOS: 314 rows). Every one came back complete. The 330-row card table matched a same-day
+8-week pull exactly; POS, Amazon and app values matched earlier saved pulls exactly. **Past about 250 rows the
+response changes layout but still carries the table**: a written summary above it ("We were unable to return
+the underlying Data in this chat..."), a `VALUE` header, and thousands separators in IDs and values
+(`34,561`, `2,568,116.94`), at full precision (the raw layout prints six significant digits, `1.21519e+07`). It
+kept the entity ID column where the question asked for "entity ID" and dropped it where it said only "entity".
+
+The watchlist engine sets rows per call per dataset and location resolution (`TESTED_ROWS` in
+`build_watchlist.py`, from these tests: card 330 at US level, POS 170, Amazon revenue 170, app users 165 periods;
+anything untested 96; a list's own `rows_per_call` wins), its `save` reads both layouts, and it refuses a
+response with a period missing, which is how a cut-short table shows itself. A larger row count for another
+dataset, or the same dataset at another resolution (a metro row carries a metro-name column), needs its own
+test.
+
 Carbon Arc puts the practical limit at roughly **50 pages of output**; batching to about 100 rows stays well
 inside it. Past the cap the prose is unreliable and the tables it does emit sometimes lose their labels
 entirely. *Observed Sep 2026:* a pull of eleven entities x 56 months x a two-value component split (about

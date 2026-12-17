@@ -18,6 +18,8 @@ insights to use, which to avoid, and how to read what comes back.
 | Vehicle Registration | `datasets/vehicle-registration.md` | 2026-11-28 |
 | Foot Traffic | `datasets/foot-traffic.md` | 2026-11-28 |
 | Credit Card – US Complete Panel | `datasets/card-panel.md` | 2026-11-29 |
+| Amazon Marketplace Intelligence | `datasets/marketplace.md` | 2026-12-16 |
+| TikTok Shop | `datasets/marketplace.md` | 2026-12-16 |
 
 ## A dataset with no notes
 

@@ -1,0 +1,276 @@
+{
+ "_comment": "WORKED EXAMPLE with placeholder ids (never reuse them): a real list resolves every category and the US total with search_entities at setup and probes them before Gate 1. Each row is one Carbon Arc category read at the metro area. Spend, transactions and ticket are read against US total card spending less the list's categories in the US ('US total', the country node, under list-local id 9000100; US spending outside the list, so no listed category's national move can move another row's benchmark). Each row's US category (its 'national' control, taken off the US total and used for the end column) is a list-local id (9000000 + the id here) that carc_ids maps back to the same real id. The end column is the same gap built in the US (the US category against the same US benchmark), so a reader can tell a national move from the metro area's own. The calibration block is written by `build_watchlist.py calibrate`, never by hand.",
+ "package": "location",
+ "reader": "real-estate-analyst",
+ "own": null,
+ "data_dir": ".",
+ "files": {
+  "week": "data/week",
+  "month": "data/month",
+  "day": "data/day"
+ },
+ "places": {
+  "Metro": {
+   "location_resolution": "cbsa",
+   "filters": {
+    "cbsa_name": [
+     "<metro area name exactly as the cbsa_name filter lists it>"
+    ]
+   },
+   "label": "<Metro> metro area"
+  },
+  "US": {
+   "location_resolution": "us"
+  }
+ },
+ "place": "Metro",
+ "entity_places": {
+  "9000101": "US",
+  "9000102": "US",
+  "9000103": "US",
+  "9000104": "US",
+  "9000105": "US",
+  "9000106": "US",
+  "9000107": "US",
+  "9000108": "US",
+  "9000100": "US"
+ },
+ "carc_ids": {
+  "9000101": 101,
+  "9000102": 102,
+  "9000103": 103,
+  "9000104": 104,
+  "9000105": 105,
+  "9000106": 106,
+  "9000107": 107,
+  "9000108": 108,
+  "9000100": 100
+ },
+ "pull_alone": [
+  103,
+  9000103,
+  108,
+  9000108
+ ],
+ "meta": {
+  "title": "<Metro> consumer watchlist",
+  "subtitle": "4 weeks to {cut} vs a year earlier",
+  "illustrative": false,
+  "palette": "greenred",
+  "defaultThreshold": 2.0,
+  "rangeLabel": "vs normal",
+  "periodLabel": "Last 4 wks",
+  "sigmaDefinition": "distance from the category's normal gap to US card spending outside the categories on this list (ticket: that spending's spend per transaction), over the prior 52 weeks; residents' card spending, wherever they spent it",
+  "note": "Each row is what residents of the metro area spent in the category, wherever they spent it, never the area's stores' sales. Spend, transactions and ticket are read against US card spending outside the categories on this list, so a category taking a larger share of the wallet flags even when the whole country shares the move, and so does a move across all of the metro area's spending; US gap shows the same gap in the US, and a row whose US gap is close to its own gap moved with the country. Adding or dropping a category changes every row's benchmark. Online and in-person rows are summed. Share of set is a share of the categories on this list, never of all spending.",
+  "source": "\u25a0 Carbon Arc Credit Card \u2013 US Complete Panel (626 spend, 627 transactions), residents of the metro area and the US, categories, and US total card spending \u00b7 Data to <date>, read through <cutoff>",
+  "detailTitles": {
+   "weekly": "Weekly \u00b7 rolling 4-week totals to {cut}, against the same weeks one and two years earlier",
+   "monthly": "Monthly \u00b7 11 months to {fill}, against the same months one and two years earlier"
+  }
+ },
+ "groups": [
+  {
+   "label": "Residents' card spending",
+   "span": 3
+  },
+  {
+   "label": "Trend",
+   "span": 2
+  }
+ ],
+ "metrics": [
+  {
+   "key": "spend",
+   "header": "YoY",
+   "label": "Card spend",
+   "flag": true,
+   "z": "basket",
+   "source": {
+    "insight": 626
+   },
+   "levelFormat": "money"
+  },
+  {
+   "key": "txns",
+   "header": "Transactions",
+   "label": "Transactions",
+   "flag": true,
+   "z": "basket",
+   "source": {
+    "insight": 627
+   },
+   "levelFormat": "count"
+  },
+  {
+   "key": "ticket",
+   "header": "Avg ticket",
+   "label": "Avg ticket",
+   "flag": true,
+   "z": "basket",
+   "source": {
+    "ratio": [
+     626,
+     627
+    ]
+   }
+  }
+ ],
+ "trend": {
+  "metric": "spend",
+  "header": "13-wk gap vs US",
+  "name": "card spend gap vs US spending outside the list"
+ },
+ "tail": {
+  "header": "US gap",
+  "format": "text",
+  "metric": "spend",
+  "what": "national_gap",
+  "total": "US total"
+ },
+ "names": [
+  {
+   "id": 101,
+   "name": "Traditional grocers",
+   "control": "US total",
+   "national": "US traditional grocers"
+  },
+  {
+   "id": 102,
+   "name": "Discount merchandise",
+   "control": "US total",
+   "national": "US discount merchandise"
+  },
+  {
+   "id": 103,
+   "name": "Quick-service restaurants",
+   "control": "US total",
+   "national": "US quick-service restaurants"
+  },
+  {
+   "id": 104,
+   "name": "Gas stations",
+   "control": "US total",
+   "national": "US gas stations"
+  },
+  {
+   "id": 105,
+   "name": "Airlines",
+   "control": "US total",
+   "national": "US airlines"
+  },
+  {
+   "id": 106,
+   "name": "Apparel and accessories",
+   "control": "US total",
+   "national": "US apparel and accessories"
+  },
+  {
+   "id": 107,
+   "name": "Home improvement",
+   "control": "US total",
+   "national": "US home improvement"
+  },
+  {
+   "id": 108,
+   "name": "Hotels and lodging",
+   "control": "US total",
+   "national": "US hotels and lodging"
+  }
+ ],
+ "controls": {
+  "US total": {
+   "total": 9000100,
+   "label": "US total card spending",
+   "less": "list"
+  },
+  "US traditional grocers": {
+   "category": 9000101
+  },
+  "US discount merchandise": {
+   "category": 9000102
+  },
+  "US quick-service restaurants": {
+   "category": 9000103
+  },
+  "US gas stations": {
+   "category": 9000104
+  },
+  "US airlines": {
+   "category": 9000105
+  },
+  "US apparel and accessories": {
+   "category": 9000106
+  },
+  "US home improvement": {
+   "category": 9000107
+  },
+  "US hotels and lodging": {
+   "category": 9000108
+  }
+ },
+ "fill": {
+  "626": {
+   "lag_days": 3
+  },
+  "627": {
+   "lag_days": 3
+  }
+ },
+ "as_of": "2026-12-14",
+ "events": [],
+ "snapshots": "snapshots",
+ "page": "metro-consumer-watchlist.html",
+ "artifact_url": null,
+ "absent": [],
+ "excluded": [
+  {
+   "name": "<a category>",
+   "reason": "<the break the builder flagged at Gate 3, confirmed, with its month>"
+  }
+ ],
+ "calibration": {
+  "flag": 2.4,
+  "edge": 2.0,
+  "readings": 1248,
+  "from": "2025-12-19",
+  "to": "2026-12-11",
+  "share_beyond_flag": 5.1,
+  "share_beyond_edge": 10.2,
+  "calibrated_on": "2026-12-14",
+  "note": null,
+  "list": {
+   "names": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108
+   ],
+   "controls": {
+    "101": "US total",
+    "102": "US total",
+    "103": "US total",
+    "104": "US total",
+    "105": "US total",
+    "106": "US total",
+    "107": "US total",
+    "108": "US total"
+   },
+   "metrics": [
+    "spend",
+    "ticket",
+    "txns"
+   ]
+  }
+ },
+ "representations": {
+  "9000100": "country"
+ },
+ "rows_per_call": {
+  "626": 170,
+  "627": 170
+ }
+}

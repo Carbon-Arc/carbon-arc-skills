@@ -110,20 +110,11 @@ you chasing a defect that does not exist. The same applies to `stroke-dashoffset
 
 ## Single-file build
 
-Inline `fonts.css` with base64 woff2, base64 the wordmark, inline `data.js` / `charts.js` / `render.js`.
-
-**The font regex must handle quoted urls** — `assets/fonts.css` writes `url("fonts/X.woff2")`, and a naive
-`url\(([^)]+\.woff2)\)` does not match, leaving the `@font-face` blocks with **zero** payloads and a silent
-fall back to system sans. Use `url\((['"]?)([^)'"]+?\.woff2)\1\)`.
-
-Assert all of these or the build does not ship:
-
-```python
-assert "./assets" not in html and "<script src=" not in html
-assert html.count("data:font/woff2;base64") == 3   # Hanken Grotesk, DM Mono, Doto (open license); a Light page embeds 2, no Doto
-assert "Marund" not in html and "Thermochrome" not in html   # licensed faces never ship
-assert len(html.encode()) / 1024 > 75      # the three faces alone embed to ~65KB; a Brief is ~120KB
-```
+`python3 "$CA/package_page.py" <report>.html <report>-artifact.html`, then `verify_build.py` on the output. It
+inlines `fonts.css` as the format's faces (Hanken Grotesk, DM Mono, plus Doto on a Report or Brief; never Doto
+on a Light page), the wordmark and every local script and image, and changes nothing else. Runs used to write
+this by hand, each its own way; one ported run swapped colors and fonts while packaging. Do not write your own.
+A watchlist page is never packaged this way: `build_watchlist.py` already makes it self-contained.
 
 ## Verifying in the preview pane
 

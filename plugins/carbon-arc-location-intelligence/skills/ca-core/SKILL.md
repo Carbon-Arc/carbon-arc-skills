@@ -3,7 +3,7 @@ name: ca-core
 description: "Use this skill only when another skill in this package says to invoke it. It holds the rules every Carbon Arc run shares: the run setup checklist, the reader, the evidence gates, the client-facing voice and the subject setups. Never start a user's request with it: for a report or a single read, use this package's onboarding, a report skill or the matching module."
 metadata:
   author: Carbon Arc
-  version: '0.5.0'
+  version: '0.6.0'
 ---
 
 # ca-core
@@ -74,7 +74,7 @@ the conversation so every later module can use them.
 
 **Version notice, once per conversation; it never blocks the run.** Fetch
 `https://raw.githubusercontent.com/Carbon-Arc/carbon-arc-skills/main/latest.json`. If
-`latest.json["carbon-arc-location-intelligence"].version` is newer than 0.5.0, the installed version, tell the user
+`latest.json["carbon-arc-location-intelligence"].version` is newer than 0.6.0, the installed version, tell the user
 in one line: "Carbon Arc Location Intelligence vX.Y.Z is available: <zip url>. Installed from the marketplace? It updates
 on its own." If the fetch fails or the version is not newer, say nothing and continue.
 
@@ -476,16 +476,21 @@ the run (`carbon-arc-report-v2`, "Pick the format first"):
   place of the Summary tab. The page contract below applies to section headers as it does to tabs.
 
 Two failures that are silent and must be checked, not assumed:
-- A single-file Artifact must **base64 every font and SVG**. A build linking `./assets/` falls back to
-  system sans with no error.
+- A single-file Artifact must **embed every font and image**. A build linking `./assets/` falls back to
+  system sans with no error. Never embed by hand: `package_page.py` does it from the shipped files, the same
+  way on every run (the format's faces, scripts, wordmark; nothing else on the page changes).
 - Run the build gate on every deliverable. `verify_report.py` checks the words; this checks the file,
   and `fonts_inlined` plus `no_legacy_palette` are the two checks that catch the failures above.
+  **A watchlist page is the exception**: these report rules do not apply to it. The gate sees its marker
+  and only checks that the page is its template, untouched outside the data block (`watchlist-runs.md`
+  §10). Never restyle, re-font or recolor a watchlist page to pass a check: a failure means rebuild it.
 - Every chart must be readable on its own: metric and unit in the subcaption, the Carbon Arc dataset
   name in the source chip, a legend for any color that means something (`carbon-arc-report-v2`,
   "Chart card anatomy"). `chart_sources` in the build gate fails a chart with no chip or a nicknamed one.
 
 ```bash
-python3 "$CA/verify_build.py" <report>.html      # $CA resolved in §5
+python3 "$CA/package_page.py" <report>.html <report>-artifact.html   # one self-contained file
+python3 "$CA/verify_build.py" <report>-artifact.html                 # $CA resolved in §5
 ```
 
 Peer tiers cap at **three** — the v2 palette's fourth series color is also the loss color, so a fourth

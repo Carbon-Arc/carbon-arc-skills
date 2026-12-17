@@ -51,7 +51,14 @@ call (`references/data-state.md`).
    activity, not a company's digital, app or delivery sales: a fast-casual chain read 37% online by
    transactions. **Sum the two rows for spend and transactions, and hold that basis across every
    comparator.** Where one call returns a total and another the split, the total must equal the sum.
-   *Re-check:* 626 and 627 for one brand and one category, `us`, quarterly, two quarters.
+   **The `question` decides the split, not a filter**: with `transaction_method` unset, a question that
+   names the transaction method gets the two rows, and one that asks for "online and in-person combined
+   into a single total; do not split by transaction method" gets one row per period, equal to the two
+   rows' sum to rounding (626, a category at `cbsa`, weekly, eight weeks, Dec 2026). Ask for the total when
+   the split is not used: it halves the rows, so a long history needs half the calls. Untested on 628,
+   where a total would not be a sum (trap 3).
+   *Re-check:* 626 and 627 for one brand and one category, `us`, quarterly, two quarters, once asking for
+   the method and once for the combined total.
 2. **Ticket is summed spend ÷ summed transactions; never average 629's two rows.** For the same chain in
    Q3 2026, spend ÷ transactions gave $22.27; a plain average of 629's online and in-person values gave
    $23.28, 4.5% high, because online orders are larger and fewer. (Within one method 629 agreed with

@@ -12,6 +12,8 @@ Checks
                      (26A1 Marund, MD Thermochrome) is embedded
   no_external_refs   no <script src>, <link href>, <img src> or url() pointing off-document
   no_legacy_palette  every hex in the document is in the v2 rebrand palette
+  format_marker      a page that looks like the Light format (Gray 200 ground, white cards) declares it, so it is
+                     never held to the dark Report's rules; a Light page never embeds or uses Doto (fonts_inlined)
   size_sane          the file is large enough to actually contain its fonts
   chart_sources      every chart card (an element with id="ch-…", or "c_…" on a Light page) carries a ■/▲/◆ source
                      chip, and every ■ chip starts with a Carbon Arc dataset name from
@@ -24,7 +26,15 @@ Checks
                      and every such link has a section or element to land on. It reads the code,
                      it does not click: the frame test in ca-core/references/build-notes.md does
 
-Usage: verify_build.py <report.html> [--allow RRGGBB,RRGGBB] [--dataset="Name"] [--quiet]
+A watchlist page (<meta name="ca-format" content="watchlist">, or the watchlist's data block) is not a report
+and runs none of the checks above but ai_disclaimer and no_external_refs. Its look is fixed by its template,
+which build_watchlist.py fills, so it gets one check instead:
+  template_intact    everything outside the data block and <title> matches the watchlist template byte for byte,
+                     with the builder's embedded fonts (Hanken Grotesk, DM Mono, from carbon-arc-report-v2/assets)
+                     (the shipped one, or --template=PATH for a list with its own); a page that differs was
+                     edited after the build, and is rebuilt, never fixed by hand
+
+Usage: verify_build.py <report.html> [--allow RRGGBB,RRGGBB] [--dataset="Name"] [--template=PATH] [--quiet]
 Exit 1 if anything fails.
 """
 import sys, re, pathlib, html as htmllib
@@ -91,6 +101,9 @@ CHIP = re.compile(r"<span[^>]*border-radius:\s*100px[^>]*>\s*([■▲◆][^<]*)<
 # 24px is a standard chart card; 32px is the Brief's headline hero card (carbon-arc-report.md §7).
 CARD = re.compile(r"background:\s*#323232[^>]*border-radius:\s*(24|32)px|border-radius:\s*(24|32)px[^>]*background:\s*#323232", re.I)
 # Light format: White 100 cards, mounts named c_… or ch-…, and the source as a ■ line under a hairline.
+WATCHLIST_MARK = re.compile(r"""<meta[^>]+name=['"]ca-format['"][^>]+content=['"]watchlist['"]""", re.I)
+WATCHLIST_DATA = 'id="watchlist-data"'
+LIGHT_GROUND = re.compile(r"(?:html|body)[^{]*\{[^}]*background:\s*#EDEDED", re.I)
 LIGHT_MARK = re.compile(r"""<meta[^>]+name=['"]ca-format['"][^>]+content=['"]light['"]""", re.I)
 CARD_LIGHT = re.compile(r"background:\s*#FFFFFF[^>]*border-radius:\s*24px|border-radius:\s*24px[^>]*background:\s*#FFFFFF", re.I)
 CHIP_LIGHT = re.compile(r"border-top:\s*0\.5px[^>]*>\s*<span[^>]*>\s*([■▲◆])\s*</span>\s*([^<]+)", re.I)
@@ -173,37 +186,21 @@ def inpage_links(doc):
     return fails, notes
 
 
-def checks(path, allow, datasets=()):
-    doc = pathlib.Path(path).read_text(encoding="utf-8")
-    fails, notes = [], []
-    light = bool(LIGHT_MARK.search(doc))
-    # The Light format has no display word, so it ships without Doto.
-    faces = tuple(f for f in EXPECTED_FACES if not (light and f == "Doto"))
+def ai_disclaimer(doc):
+    """Rendered text, not markup, so a tag or an entity inside the sentence cannot hide it.
+    The report's Method tab may be filled from data.js, so script text is searched too."""
+    text = re.sub(r"<[^>]+>", " ", re.sub(r"data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+", " ", doc))
+    text = re.sub(r"\s+", " ", htmllib.unescape(text))
+    at = text.rfind(AI_DISCLAIMER)
+    heading = text.lower().rfind("sources & method")
+    if at < 0:
+        return [("ai_disclaimer", f'missing. Sources & method must end with, word for word: "{AI_DISCLAIMER}"')], []
+    if heading < 0 or at < heading:
+        return [("ai_disclaimer", "present, but not inside Sources & method. It goes at the end of that section.")], []
+    return [], ["ai_disclaimer     present in Sources & method"]
 
-    # --- fonts_inlined -----------------------------------------------------
-    n_data = len(re.findall(r"data:font/woff2;base64", doc))
-    face_srcs = re.findall(r"@font-face\s*\{[^}]*?src:\s*url\((['\"]?)([^)'\"]+)\1\)", doc, re.S | re.I)
-    linked = [u for _, u in face_srcs if not u.startswith("data:")]
-    if linked:
-        fails.append(("fonts_inlined",
-                      f"{len(linked)} @font-face src still links a file: {', '.join(sorted(set(linked))[:4])}. "
-                      "The page will render in system sans with no error."))
-    else:
-        families = re.findall(r"@font-face\s*\{[^}]*?font-family:\s*['\"]([^'\"]+)['\"]", doc, re.S | re.I)
-        licensed = sorted({f for f in families if LICENSED_FACES.search(f)})
-        missing = [f for f in faces if f not in families]
-        if licensed:
-            fails.append(("fonts_inlined",
-                          f"licensed brand face embedded: {', '.join(licensed)}. It may not be handed to a "
-                          "client; use Hanken Grotesk / DM Mono / Doto (carbon-arc-report-v2/assets/fonts.css)."))
-        elif missing or n_data < len(faces):
-            fails.append(("fonts_inlined",
-                          f"{n_data} base64 font payloads; missing {', '.join(missing) or 'a payload'}. "
-                          "A missing face falls back silently."))
-        else:
-            notes.append(f"fonts_inlined     {n_data} faces embedded ({', '.join(faces)})")
 
-    # --- no_external_refs --------------------------------------------------
+def external_refs(doc):
     ext = []
     for m in re.finditer(r"""<script[^>]+src=(['"])(?!data:)([^'"]+)\1""", doc, re.I):
         ext.append("<script src=" + m.group(2))
@@ -216,10 +213,97 @@ def checks(path, allow, datasets=()):
     # Google Fonts is the one permitted remote stylesheet host; nothing else is.
     ext = [e for e in ext if "fonts.googleapis.com" not in e and "fonts.gstatic.com" not in e]
     if ext:
-        fails.append(("no_external_refs",
-                      f"{len(ext)} reference(s) resolve off-document: " + "; ".join(sorted(set(ext))[:6])))
+        return [("no_external_refs",
+                 f"{len(ext)} reference(s) resolve off-document: " + "; ".join(sorted(set(ext))[:6]))], []
+    return [], ["no_external_refs  self-contained"]
+
+
+def is_watchlist(doc):
+    return bool(WATCHLIST_MARK.search(doc)) or WATCHLIST_DATA in doc
+
+
+def watchlist_checks(doc, template=None):
+    """A watchlist page keeps its template's look on every provider: no report font or palette rules, which the
+    native page fails by design and which a run would otherwise 'fix' by restyling it."""
+    import build_watchlist as B          # same folder, in the library and in every plugin
+    fails, notes = [], []
+    tpl_path = pathlib.Path(template) if template else B.default_template()
+    try:
+        page, tpl = B.page_shell(doc), B.page_shell(B.embed_fonts(tpl_path.read_text(encoding="utf-8")))
+    except ValueError:
+        page = tpl = None
+        fails.append(("template_intact", "no watchlist data block found; the page was not built by build_watchlist.py"))
+    if page is not None and page != tpl:
+        import difflib
+        a, b = page.splitlines(), tpl.splitlines()
+        ops = [o for o in difflib.SequenceMatcher(None, b, a, autojunk=False).get_opcodes() if o[0] != "equal"]
+        n = sum(max(i2 - i1, j2 - j1) for _, i1, i2, j1, j2 in ops)
+        _, t1, t2, p1, p2 = ops[0]
+        want = b[t1].strip()[:80] if t1 < t2 else "(nothing)"
+        got = a[p1].strip()[:80] if p1 < p2 else "(nothing)"
+        fails.append(("template_intact",
+                      f"{n} line(s) differ from {tpl_path.name}; first at line {p1 + 1}, the template has "
+                      f"\"{want}\" where the page has \"{got}\". The page was "
+                      "edited after the build. Never restyle a watchlist page: rebuild it with build_watchlist.py "
+                      "(if the template itself changed since, the rebuild picks it up)."))
+    elif page is not None:
+        notes.append(f"template_intact   matches {tpl_path.name} outside the data block")
+    for f, n in (ai_disclaimer(doc), external_refs(doc)):
+        fails += f
+        notes += n
+    return fails, notes
+
+
+def checks(path, allow, datasets=(), template=None):
+    doc = pathlib.Path(path).read_text(encoding="utf-8")
+    if is_watchlist(doc):
+        return watchlist_checks(doc, template)
+    fails, notes = [], []
+    light = bool(LIGHT_MARK.search(doc))
+    # A Light page that lost its marker would be held to the dark Report's rules (Doto, dark cards), and a run
+    # fixing those failures restyles it. Name the missing marker instead, and read the page as Light.
+    if not light and LIGHT_GROUND.search(doc) and CARD_LIGHT.search(doc) and not CARD.search(doc):
+        fails.append(("format_marker",
+                      "this page is the Light format (Gray 200 ground, white cards) but has no "
+                      "<meta name=\"ca-format\" content=\"light\"> in its head. Add that line; never add Doto or "
+                      "dark colors to pass the dark Report's checks."))
+        light = True
+    # The Light format has no display word, so it ships without Doto.
+    faces = tuple(f for f in EXPECTED_FACES if not (light and f == "Doto"))
+
+    # --- fonts_inlined -----------------------------------------------------
+    n_data = len(re.findall(r"data:font/woff2;base64", doc))
+    face_srcs = re.findall(r"@font-face\s*\{[^}]*?src:\s*url\((['\"]?)([^)'\"]+)\1\)", doc, re.S | re.I)
+    linked = [u for _, u in face_srcs if not u.startswith("data:")]
+    if linked:
+        fails.append(("fonts_inlined",
+                      f"{len(linked)} @font-face src still links a file: {', '.join(sorted(set(linked))[:4])}. "
+                      "The page will render in system sans with no error. Run package_page.py on the page."))
     else:
-        notes.append("no_external_refs  self-contained")
+        families = re.findall(r"@font-face\s*\{[^}]*?font-family:\s*['\"]([^'\"]+)['\"]", doc, re.S | re.I)
+        licensed = sorted({f for f in families if LICENSED_FACES.search(f)})
+        missing = [f for f in faces if f not in families]
+        body_css = re.sub(r"data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+", " ", doc)
+        dotted = light and ("Doto" in families or re.search(r"""font-family:[^;}"]*['"]?Doto""", body_css, re.I))
+        if dotted:
+            fails.append(("fonts_inlined",
+                          "the Light format has no dotted face, and this page embeds or uses Doto. Remove it; "
+                          "headings stay in Hanken Grotesk (light/FORMAT.md). package_page.py embeds the right faces."))
+        elif licensed:
+            fails.append(("fonts_inlined",
+                          f"licensed brand face embedded: {', '.join(licensed)}. It may not be handed to a "
+                          "client; use Hanken Grotesk / DM Mono / Doto (carbon-arc-report-v2/assets/fonts.css)."))
+        elif missing or n_data < len(faces):
+            fails.append(("fonts_inlined",
+                          f"{n_data} base64 font payloads; missing {', '.join(missing) or 'a payload'}. "
+                          "A missing face falls back silently. Run package_page.py on the page; never embed by hand."))
+        else:
+            notes.append(f"fonts_inlined     {n_data} faces embedded ({', '.join(faces)})")
+
+    # --- no_external_refs --------------------------------------------------
+    f1, n1 = external_refs(doc)
+    fails += f1
+    notes += n1
 
     # --- no_legacy_palette -------------------------------------------------
     body = re.sub(r"data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+", " ", doc)
@@ -237,7 +321,9 @@ def checks(path, allow, datasets=()):
         listing = ", ".join(f"#{h} x{c}" for h, c in sorted(unknown.items(), key=lambda kv: -kv[1])[:8])
         fails.append(("no_legacy_palette",
                       f"{len(unknown)} hex value(s) are not in the v2 palette: {listing}. "
-                      "Map each to the rebrand system, or pass --allow if it is a deliberate one-off."))
+                      "Each color has a role (gain, loss, subject, ground, text): use the hex the format's example "
+                      "uses for that same role, never the nearest allowed color, and check the text stays readable "
+                      "on its background. If it is a deliberate one-off, pass --allow and say why in Method."))
     else:
         notes.append(f"no_legacy_palette {len(found)} distinct hexes, all in palette")
 
@@ -257,20 +343,9 @@ def checks(path, allow, datasets=()):
         notes.append(note)
 
     # --- ai_disclaimer -----------------------------------------------------
-    # Rendered text, not markup, so a tag or an entity inside the sentence cannot hide it.
-    # The report's Method tab may be filled from data.js, so script text is searched too.
-    text = re.sub(r"<[^>]+>", " ", re.sub(r"data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+", " ", doc))
-    text = re.sub(r"\s+", " ", htmllib.unescape(text))
-    at = text.rfind(AI_DISCLAIMER)
-    heading = text.lower().rfind("sources & method")
-    if at < 0:
-        fails.append(("ai_disclaimer",
-                      f'missing. Sources & method must end with, word for word: "{AI_DISCLAIMER}"'))
-    elif heading < 0 or at < heading:
-        fails.append(("ai_disclaimer",
-                      "present, but not inside Sources & method. It goes at the end of that section."))
-    else:
-        notes.append("ai_disclaimer     present in Sources & method")
+    f4, n4 = ai_disclaimer(doc)
+    fails += f4
+    notes += n4
 
     # --- inpage_links -------------------------------------------------------
     f3, n3 = inpage_links(doc)
@@ -289,7 +364,7 @@ def main(argv):
             break
     args = [a for a in argv if not a.startswith("--")]
     if not args:
-        print("usage: verify_build.py <report.html> [--allow RRGGBB,RRGGBB] [--dataset=\"Name\"] [--quiet]")
+        print("usage: verify_build.py <report.html> [--allow RRGGBB,RRGGBB] [--dataset=\"Name\"] [--template=PATH] [--quiet]")
         return 2
     allow = set()
     for a in argv:
@@ -297,7 +372,8 @@ def main(argv):
             allow = {h.strip().lstrip("#").lower() for h in a.split("=", 1)[-1].split(",") if h.strip()}
     extra = [a.split("=", 1)[1].strip('"') for a in argv if a.startswith("--dataset=")]
     try:
-        fails, notes = checks(args[0], allow, load_datasets(extra))
+        template = next((a.split("=", 1)[1] for a in argv if a.startswith("--template=")), None)
+        fails, notes = checks(args[0], allow, load_datasets(extra), template)
     except FileNotFoundError:
         print(f"ERROR  no such file: {args[0]}")
         return 2
